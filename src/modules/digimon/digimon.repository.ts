@@ -22,13 +22,20 @@ export class DigimonRepository {
     });
   }
 
+  public static async updateDigimon(
+    digimonId: string,
+    data: { nickname?: string; isWalking?: boolean }
+  ) {
+    return prisma.userDigimon.update({
+      where: { digimonId },
+      data,
+    });
+  }
+
   public static async updateNickname(
     digimonId: string,
     nickname: string
   ) {
-    return prisma.userDigimon.update({
-      where: { digimonId },
-      data: { nickname },
-    });
+    return DigimonRepository.updateDigimon(digimonId, { nickname });
   }
 }

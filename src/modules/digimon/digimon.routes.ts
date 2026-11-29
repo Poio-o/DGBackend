@@ -5,6 +5,6 @@ import { authMiddleware } from '../../middleware/authMiddleware';
 const router = Router();
 
 router.get('/mine', authMiddleware, DigimonController.getMyDigimons);
-router.patch('/:id', authMiddleware, DigimonController.updateNickname);
+router.patch('/:id', authMiddleware, DigimonController.updateDigimon);
 
 export default router;

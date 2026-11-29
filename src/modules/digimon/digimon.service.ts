@@ -1,7 +1,12 @@
 import { AppError } from '../../utils/errors';
 import { DigimonRepository, type UserDigimonWithSpecies } from './digimon.repository';
 import { calculateTotalStats } from '../raising/raising.types';
-import type { UpdateNicknameResponse, UserDigimonSummary } from './digimon.types';
+import type {
+  UpdateDigimonDto,
+  UpdateDigimonResponse,
+  UpdateNicknameResponse,
+  UserDigimonSummary,
+} from './digimon.types';
 
 export class DigimonService {
   private static calculateMaxExp(level: number): number {
@@ -69,17 +74,36 @@ export class DigimonService {
     return digimons.map(DigimonService.toUserDigimonSummary);
   }
 
-  public static async updateNickname(
+  public static async updateDigimon(
     userId: string,
     digimonId: string,
-    rawNickname: string
-  ): Promise<UpdateNicknameResponse> {
-    const trimmed = rawNickname?.trim();
-    if (!trimmed || trimmed.length === 0) {
-      throw new AppError('El mote no puede estar vacío', 400);
+    payload: UpdateDigimonDto
+  ): Promise<UpdateDigimonResponse> {
+    const updateData: { nickname?: string; isWalking?: boolean } = {};
+
+    if (payload.nickname !== undefined) {
+      if (typeof payload.nickname !== 'string') {
+        throw new AppError('Mote inválido', 400);
+      }
+      const trimmed = payload.nickname.trim();
+      if (trimmed.length === 0) {
+        throw new AppError('El mote no puede estar vacío', 400);
+      }
+      if (trimmed.length > 50) {
+        throw new AppError('El mote no puede exceder los 50 caracteres', 400);
+      }
+      updateData.nickname = trimmed;
     }
-    if (trimmed.length > 50) {
-      throw new AppError('El mote no puede exceder los 50 caracteres', 400);
+
+    if (payload.isWalking !== undefined) {
+      if (typeof payload.isWalking !== 'boolean') {
+        throw new AppError('El estado de isWalking debe ser booleano', 400);
+      }
+      updateData.isWalking = payload.isWalking;
+    }
+
+    if (updateData.nickname === undefined && updateData.isWalking === undefined) {
+      throw new AppError('No se proporcionaron campos válidos para actualizar', 400);
     }
 
     const existing = await DigimonRepository.findById(digimonId);
@@ -91,9 +115,24 @@ export class DigimonService {
       throw new AppError('No tienes permiso para modificar este Digimon', 403);
     }
 
-    const updated = await DigimonRepository.updateNickname(digimonId, trimmed);
+    const updated = await DigimonRepository.updateDigimon(digimonId, updateData);
     return {
       id: updated.digimonId,
+      nickname: updated.nickname,
+      isWalking: updated.isWalking,
+    };
+  }
+
+  public static async updateNickname(
+    userId: string,
+    digimonId: string,
+    rawNickname: string
+  ): Promise<UpdateNicknameResponse> {
+    const updated = await DigimonService.updateDigimon(userId, digimonId, {
+      nickname: rawNickname,
+    });
+    return {
+      id: updated.id,
       nickname: updated.nickname,
     };
   }

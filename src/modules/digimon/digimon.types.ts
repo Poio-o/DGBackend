@@ -56,3 +56,14 @@ export interface UpdateNicknameResponse {
   id: string;
   nickname: string;
 }
+
+export interface UpdateDigimonDto {
+  nickname?: string;
+  isWalking?: boolean;
+}
+
+export interface UpdateDigimonResponse {
+  id: string;
+  nickname: string;
+  isWalking: boolean;
+}
