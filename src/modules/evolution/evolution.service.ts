@@ -16,7 +16,7 @@ export class EvolutionService {
       id: d.digimonId,
       userId: d.userId,
       speciesId: d.speciesId,
-      nickname: d.nickname,
+      nickname: d.nickname ?? d.species.name,
       level: d.level,
       currentExp: d.currentExp,
       maxExp: d.level * 100,
@@ -221,7 +221,7 @@ export class EvolutionService {
       const unlocked = evaluations.filter((e) => e.canEvolve);
       if (unlocked.length === 0) {
         throw new AppError(
-          `${digimon.nickname} aún no cumple los requisitos mínimos para ninguna evolución`,
+          `${digimon.nickname ?? digimon.species.name} aún no cumple los requisitos mínimos para ninguna evolución`,
           400,
           {
             branches: evaluations.map((e) => ({

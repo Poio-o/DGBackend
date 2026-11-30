@@ -22,7 +22,7 @@ export class DigimonService {
       id: d.digimonId,
       userId: d.userId,
       speciesId: d.speciesId,
-      nickname: d.nickname,
+      nickname: d.nickname ?? d.species.name,
       level: d.level,
       currentExp: d.currentExp,
       maxExp: DigimonService.calculateMaxExp(d.level),
@@ -79,20 +79,17 @@ export class DigimonService {
     digimonId: string,
     payload: UpdateDigimonDto
   ): Promise<UpdateDigimonResponse> {
-    const updateData: { nickname?: string; isWalking?: boolean } = {};
+    const updateData: { nickname?: string | null; isWalking?: boolean } = {};
 
     if (payload.nickname !== undefined) {
-      if (typeof payload.nickname !== 'string') {
+      if (payload.nickname !== null && typeof payload.nickname !== 'string') {
         throw new AppError('Mote inválido', 400);
       }
-      const trimmed = payload.nickname.trim();
-      if (trimmed.length === 0) {
-        throw new AppError('El mote no puede estar vacío', 400);
-      }
+      const trimmed = payload.nickname?.trim() ?? '';
       if (trimmed.length > 50) {
         throw new AppError('El mote no puede exceder los 50 caracteres', 400);
       }
-      updateData.nickname = trimmed;
+      updateData.nickname = trimmed || null;
     }
 
     if (payload.isWalking !== undefined) {
@@ -118,7 +115,7 @@ export class DigimonService {
     const updated = await DigimonRepository.updateDigimon(digimonId, updateData);
     return {
       id: updated.digimonId,
-      nickname: updated.nickname,
+      nickname: updated.nickname ?? existing.species.name,
       isWalking: updated.isWalking,
     };
   }
@@ -126,7 +123,7 @@ export class DigimonService {
   public static async updateNickname(
     userId: string,
     digimonId: string,
-    rawNickname: string
+    rawNickname: string | null
   ): Promise<UpdateNicknameResponse> {
     const updated = await DigimonService.updateDigimon(userId, digimonId, {
       nickname: rawNickname,

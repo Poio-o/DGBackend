@@ -107,7 +107,7 @@ model UserDigimon {
   digimonId  String         @id @default(uuid()) @map("digimon_id") @db.VarChar(36)
   userId     String         @map("user_id")
   speciesId  String         @map("species_id") @db.VarChar(50)
-  nickname   String         @db.VarChar(50)
+  nickname   String?        @db.VarChar(50)
   level      Int            @default(1)
   currentExp Int            @default(0) @map("current_exp")
   friendship Int            @default(0)

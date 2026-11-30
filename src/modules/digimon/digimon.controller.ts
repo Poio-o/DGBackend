@@ -76,7 +76,10 @@ export class DigimonController {
         throw new AppError('Identificador de Digimon inválido', 400);
       }
 
-      if (!nickname || typeof nickname !== 'string') {
+      if (
+        nickname === undefined ||
+        (nickname !== null && typeof nickname !== 'string')
+      ) {
         throw new AppError('Mote inválido', 400);
       }
 

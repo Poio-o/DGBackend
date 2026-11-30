@@ -24,7 +24,7 @@ export class DigimonRepository {
 
   public static async updateDigimon(
     digimonId: string,
-    data: { nickname?: string; isWalking?: boolean }
+    data: { nickname?: string | null; isWalking?: boolean }
   ) {
     return prisma.userDigimon.update({
       where: { digimonId },
@@ -34,7 +34,7 @@ export class DigimonRepository {
 
   public static async updateNickname(
     digimonId: string,
-    nickname: string
+    nickname: string | null
   ) {
     return DigimonRepository.updateDigimon(digimonId, { nickname });
   }

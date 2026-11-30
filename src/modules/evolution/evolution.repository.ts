@@ -82,7 +82,7 @@ export class EvolutionRepository {
   public static async executeEvolutionTransaction(params: {
     userId: string;
     digimonId: string;
-    currentNickname: string;
+    currentNickname: string | null;
     currentSpeciesName: string;
     nextSpecies: EvolutionSpeciesInfo;
     requiredItemId: string | null;

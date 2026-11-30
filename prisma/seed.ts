@@ -159,7 +159,10 @@ const INITIAL_ITEMS = [
 ];
 
 function toCloudinaryName(filename: string): string {
-  return filename.replace(/[^a-zA-Z0-9.-]/g, '_').replace(/_+/g, '_');
+  return filename
+    .replace(/[^a-zA-Z0-9.-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/_+(?=\.[^.]+$)/, '');
 }
 
 function getSpriteUrl(rawPath: string): string {
@@ -338,10 +341,10 @@ async function main() {
 
   const seedSpecies = selectSeedSpecies(data.species);
   await prisma.userDigimon.createMany({
-    data: seedSpecies.map((species, index) => ({
+    data: seedSpecies.map((species) => ({
       userId: seedUser.id,
       speciesId: species.species_id,
-      nickname: `Digimon ${index + 1}`,
+      nickname: null,
       level: 10,
       friendship: 50,
       baseHp: species.base_hp,

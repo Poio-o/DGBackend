@@ -49,7 +49,7 @@ export interface UserDigimonSummary {
 }
 
 export interface UpdateNicknameDto {
-  nickname: string;
+  nickname: string | null;
 }
 
 export interface UpdateNicknameResponse {
@@ -58,7 +58,7 @@ export interface UpdateNicknameResponse {
 }
 
 export interface UpdateDigimonDto {
-  nickname?: string;
+  nickname?: string | null;
   isWalking?: boolean;
 }
 
