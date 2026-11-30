@@ -143,6 +143,7 @@ model UserDigimon {
   hunger     Int            @default(100)
   fatigue    Int            @default(0)
   isWalking  Boolean        @default(false) @map("is_walking")
+  isFarmWalking Boolean     @default(false) @map("is_farm_walking")
 
   // Relaciones
   user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)

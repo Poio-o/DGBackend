@@ -7,6 +7,7 @@ import type {
   UpdateNicknameResponse,
   UserDigimonSummary,
 } from './digimon.types';
+import { MAX_WALKING_DIGIMONS } from './digimon.types';
 
 export class DigimonService {
   private static calculateMaxExp(level: number): number {
@@ -30,6 +31,7 @@ export class DigimonService {
       hunger: d.hunger,
       fatigue: d.fatigue,
       isWalking: d.isWalking,
+      isFarmWalking: d.isFarmWalking,
 
       speciesName: d.species.name,
       generation: d.species.generation,
@@ -74,12 +76,44 @@ export class DigimonService {
     return digimons.map(DigimonService.toUserDigimonSummary);
   }
 
+  public static async setWalkingRoster(
+    userId: string,
+    rawDigimonIds: unknown
+  ): Promise<UserDigimonSummary[]> {
+    if (!Array.isArray(rawDigimonIds)) {
+      throw new AppError('digimonIds debe ser una lista', 400);
+    }
+    if (rawDigimonIds.length > MAX_WALKING_DIGIMONS) {
+      throw new AppError(
+        `Solo puedes seleccionar ${MAX_WALKING_DIGIMONS} Digimons para el móvil`,
+        400
+      );
+    }
+
+    const digimonIds = rawDigimonIds.map((id) => {
+      if (typeof id !== 'string' || id.trim() === '') {
+        throw new AppError('Cada identificador de Digimon debe ser válido', 400);
+      }
+      return id.trim();
+    });
+    if (new Set(digimonIds).size !== digimonIds.length) {
+      throw new AppError('No puedes repetir Digimons en la selección', 400);
+    }
+
+    const digimons = await DigimonRepository.setWalkingRoster(userId, digimonIds);
+    return digimons.map(DigimonService.toUserDigimonSummary);
+  }
+
   public static async updateDigimon(
     userId: string,
     digimonId: string,
     payload: UpdateDigimonDto
   ): Promise<UpdateDigimonResponse> {
-    const updateData: { nickname?: string | null; isWalking?: boolean } = {};
+    const updateData: {
+      nickname?: string | null;
+      isWalking?: boolean;
+      isFarmWalking?: boolean;
+    } = {};
 
     if (payload.nickname !== undefined) {
       if (payload.nickname !== null && typeof payload.nickname !== 'string') {
@@ -99,7 +133,18 @@ export class DigimonService {
       updateData.isWalking = payload.isWalking;
     }
 
-    if (updateData.nickname === undefined && updateData.isWalking === undefined) {
+    if (payload.isFarmWalking !== undefined) {
+      if (typeof payload.isFarmWalking !== 'boolean') {
+        throw new AppError('El estado de isFarmWalking debe ser booleano', 400);
+      }
+      updateData.isFarmWalking = payload.isFarmWalking;
+    }
+
+    if (
+      updateData.nickname === undefined &&
+      updateData.isWalking === undefined &&
+      updateData.isFarmWalking === undefined
+    ) {
       throw new AppError('No se proporcionaron campos válidos para actualizar', 400);
     }
 
@@ -112,11 +157,16 @@ export class DigimonService {
       throw new AppError('No tienes permiso para modificar este Digimon', 403);
     }
 
-    const updated = await DigimonRepository.updateDigimon(digimonId, updateData);
+    const updated = await DigimonRepository.updateDigimon(
+      userId,
+      digimonId,
+      updateData
+    );
     return {
       id: updated.digimonId,
       nickname: updated.nickname ?? existing.species.name,
       isWalking: updated.isWalking,
+      isFarmWalking: updated.isFarmWalking,
     };
   }
 

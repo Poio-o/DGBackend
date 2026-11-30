@@ -101,11 +101,14 @@ El esquema de base de datos utiliza tipos de datos estándar y columnas relacion
 - `POST /forgot-password`: Envío de email con token de restablecimiento.
 
 ### 🦖 Digimons & Granja (`/api/v1/digimons`)
-- `GET /mine`: Devuelve los Digimons pertenecientes al usuario conectado (con filtros por tipo, atributo y generación).
+- `GET /mine`: Devuelve todos los Digimons del usuario, incluido `isWalking` para que DGHome pueda filtrarlos sin dejar de mostrarlos.
 - `GET /:id`: Ficha detallada de una criatura individual con desglose de PV, PH, EXP, amistad y stats.
-- `PATCH /:id`: Actualización de mote, skin estética o estado de la criatura.
+- `PATCH /:id`: Actualización del mote o de los estados `isFarmWalking` (movimiento visual en granja) y `isWalking` (asignación al móvil).
+- `PUT /mine/walking`: Reemplaza el equipo asignado a DGWalker. Recibe `{ "digimonIds": ["id-1", "id-2"] }`, admite hasta 4 identificadores únicos del usuario y devuelve el listado actualizado.
 - `POST /:id/feed`: Alimenta al Digimon con un objeto `COMIDA` del inventario (reduce hambre, suma amistad).
 - `POST /:id/evolve`: Comprueba si cumple los umbrales numéricos y ejecuta la digievolución ramificada.
+
+`isWalking: true` significa que el Digimon está asignado al móvil. `isFarmWalking` conserva el movimiento visual de la granja y se fuerza a `false` al asignarlo al móvil. Los Digimons asignados se siguen devolviendo en `GET /mine` para que DGHome pueda mostrarlos con un filtro; no admiten cuidado ni evolución hasta retirarlos del equipo. El servidor aplica el máximo de cuatro al actualizar el equipo completo y al activar `isWalking` individualmente. La migración inicial conserva los antiguos `isWalking: true` como `isFarmWalking: true` y limpia el equipo móvil.
 
 ### 🎒 Inventario y Tienda (`/api/v1/inventory` y `/api/v1/shop`)
 - `GET /mine`: Listado de objetos del usuario clasificados por pestañas (`COMIDA`, `CHIPS`, `COSMETICOS`, `MUEBLES`).

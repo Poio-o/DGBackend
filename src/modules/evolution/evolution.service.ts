@@ -24,6 +24,7 @@ export class EvolutionService {
       hunger: d.hunger,
       fatigue: d.fatigue,
       isWalking: d.isWalking,
+      isFarmWalking: d.isFarmWalking,
       speciesName: d.species.name,
       generation: d.species.generation,
       attribute: d.species.attribute,
@@ -66,6 +67,9 @@ export class EvolutionService {
     }
     if (digimon.userId !== userId) {
       throw new AppError('No tienes permiso para consultar este Digimon', 403);
+    }
+    if (digimon.isWalking) {
+      throw new AppError('Este Digimon está asignado al móvil', 409);
     }
 
     const forwardPaths = digimon.species.evolutionsFrom;
@@ -118,6 +122,9 @@ export class EvolutionService {
     }
     if (digimon.userId !== userId) {
       throw new AppError('No tienes permiso para evolucionar este Digimon', 403);
+    }
+    if (digimon.isWalking) {
+      throw new AppError('Este Digimon está asignado al móvil', 409);
     }
 
     if (direction === 'de-evolve') {

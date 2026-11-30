@@ -1,5 +1,6 @@
 import { prisma } from '../../config/db';
 import type { Prisma } from '@prisma/client';
+import { AppError } from '../../utils/errors';
 import type { UserDigimonWithSpecies } from '../digimon/digimon.repository';
 import type { EvolutionSpeciesInfo } from './evolution.types';
 
@@ -100,6 +101,19 @@ export class EvolutionRepository {
       currentNickname === currentSpeciesName ? nextSpecies.name : currentNickname;
 
     return prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+
+      const currentDigimon = await tx.userDigimon.findUnique({
+        where: { digimonId },
+        select: { userId: true, isWalking: true },
+      });
+      if (!currentDigimon || currentDigimon.userId !== userId) {
+        throw new AppError('Digimon no encontrado', 404);
+      }
+      if (currentDigimon.isWalking) {
+        throw new AppError('Este Digimon está asignado al móvil', 409);
+      }
+
       if (requiredItemId) {
         const invRow = await tx.userInventory.findUnique({
           where: {

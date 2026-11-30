@@ -1,5 +1,7 @@
 import type { DigimonTotalStats } from '../raising/raising.types';
 
+export const MAX_WALKING_DIGIMONS = 4;
+
 export interface UserDigimonSummary {
   id: string;
   userId: string;
@@ -12,6 +14,7 @@ export interface UserDigimonSummary {
   hunger: number;
   fatigue: number;
   isWalking: boolean;
+  isFarmWalking: boolean;
 
   speciesName: string;
   generation: string;
@@ -60,10 +63,12 @@ export interface UpdateNicknameResponse {
 export interface UpdateDigimonDto {
   nickname?: string | null;
   isWalking?: boolean;
+  isFarmWalking?: boolean;
 }
 
 export interface UpdateDigimonResponse {
   id: string;
   nickname: string;
   isWalking: boolean;
+  isFarmWalking: boolean;
 }
