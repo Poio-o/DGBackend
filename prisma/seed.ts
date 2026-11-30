@@ -9,7 +9,7 @@ const CLOUDINARY_BASE_URL =
   process.env.CLOUDINARY_BASE_URL ||
   'https://res.cloudinary.com/mjznyz3n/image/upload';
 const SEED_USER_EMAIL = 'digimon@dghome.local';
-const SEED_USERNAME = 'digimon';
+const SEED_USERNAME = 'digimon_seed';
 const SEED_PASSWORD_HASH =
   '$2a$10$tlbr8Q3nYt2.3NfAHeTKb.3qvUInZLLoCa6c3q24Ba5xavBIHd4na';
 const SEED_DIGIMON_COUNT = 34;
@@ -239,7 +239,6 @@ async function main() {
 
   console.log('Limpiando catálogo previo...');
   await prisma.evolutionPath.deleteMany();
-  await prisma.digimonSpecies.deleteMany();
 
   console.log(`Insertando ${data.species.length} especies con URLs de Cloudinary...`);
   const speciesData = data.species.map((s) => ({
@@ -263,11 +262,22 @@ async function main() {
   const BATCH_SIZE = 100;
   for (let i = 0; i < speciesData.length; i += BATCH_SIZE) {
     const batch = speciesData.slice(i, i + BATCH_SIZE);
-    await prisma.digimonSpecies.createMany({
-      data: batch,
-      skipDuplicates: true,
-    });
+    await Promise.all(
+      batch.map((species) =>
+        prisma.digimonSpecies.upsert({
+          where: { speciesId: species.speciesId },
+          update: species,
+          create: species,
+        })
+      )
+    );
   }
+  await prisma.digimonSpecies.deleteMany({
+    where: {
+      speciesId: { notIn: speciesData.map((species) => species.speciesId) },
+      userDigimons: { none: {} },
+    },
+  });
   console.log('Especies insertadas.');
 
   console.log(`Insertando ${data.evolution_paths.length} rutas de evolución...`);
