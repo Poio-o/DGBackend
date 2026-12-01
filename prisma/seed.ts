@@ -955,7 +955,7 @@ async function main() {
     description: s.description || null,
   }));
 
-  const BATCH_SIZE = 100;
+  const BATCH_SIZE = 5;
   for (let i = 0; i < speciesData.length; i += BATCH_SIZE) {
     const batch = speciesData.slice(i, i + BATCH_SIZE);
     await Promise.all(
