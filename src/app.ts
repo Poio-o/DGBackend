@@ -11,6 +11,7 @@ import raisingRoutes from './modules/raising/raising.routes';
 import inventoryRoutes from './modules/inventory/inventory.routes';
 import evolutionRoutes from './modules/evolution/evolution.routes';
 import encyclopediaRoutes from './modules/encyclopedia/encyclopedia.routes';
+import { shopRouter, userBalanceRouter } from './modules/shop/shop.routes';
 
 const app = express();
 
@@ -34,6 +35,8 @@ app.get('/', (_req, res) => {
       auth: `${env.API_PREFIX}/auth`,
       digimons: `${env.API_PREFIX}/digimons`,
       inventory: `${env.API_PREFIX}/inventory`,
+      shop: `${env.API_PREFIX}/shop`,
+      balance: `${env.API_PREFIX}/users/balance`,
     },
   });
 });
@@ -47,6 +50,8 @@ app.use(`${env.API_PREFIX}/digimons`, raisingRoutes);
 app.use(`${env.API_PREFIX}/digimons`, evolutionRoutes);
 app.use(`${env.API_PREFIX}/inventory`, inventoryRoutes);
 app.use(`${env.API_PREFIX}/encyclopedia`, encyclopediaRoutes);
+app.use(`${env.API_PREFIX}/shop`, shopRouter);
+app.use(`${env.API_PREFIX}/users`, userBalanceRouter);
 
 if (env.API_PREFIX !== '/api') {
   app.use('/api', healthRoutes);
@@ -56,6 +61,8 @@ if (env.API_PREFIX !== '/api') {
   app.use('/api/digimons', evolutionRoutes);
   app.use('/api/inventory', inventoryRoutes);
   app.use('/api/encyclopedia', encyclopediaRoutes);
+  app.use('/api/shop', shopRouter);
+  app.use('/api/users', userBalanceRouter);
 }
 
 app.use('/digimons', digimonRoutes);
@@ -63,6 +70,8 @@ app.use('/digimons', raisingRoutes);
 app.use('/digimons', evolutionRoutes);
 app.use('/inventory', inventoryRoutes);
 app.use('/encyclopedia', encyclopediaRoutes);
+app.use('/shop', shopRouter);
+app.use('/users', userBalanceRouter);
 
 app.use((req, res) => {
   res.status(404).json({
