@@ -10,6 +10,7 @@ import digimonRoutes from './modules/digimon/digimon.routes';
 import raisingRoutes from './modules/raising/raising.routes';
 import inventoryRoutes from './modules/inventory/inventory.routes';
 import evolutionRoutes from './modules/evolution/evolution.routes';
+import encyclopediaRoutes from './modules/encyclopedia/encyclopedia.routes';
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use(`${env.API_PREFIX}/digimons`, digimonRoutes);
 app.use(`${env.API_PREFIX}/digimons`, raisingRoutes);
 app.use(`${env.API_PREFIX}/digimons`, evolutionRoutes);
 app.use(`${env.API_PREFIX}/inventory`, inventoryRoutes);
+app.use(`${env.API_PREFIX}/encyclopedia`, encyclopediaRoutes);
 
 if (env.API_PREFIX !== '/api') {
   app.use('/api', healthRoutes);
@@ -53,12 +55,14 @@ if (env.API_PREFIX !== '/api') {
   app.use('/api/digimons', raisingRoutes);
   app.use('/api/digimons', evolutionRoutes);
   app.use('/api/inventory', inventoryRoutes);
+  app.use('/api/encyclopedia', encyclopediaRoutes);
 }
 
 app.use('/digimons', digimonRoutes);
 app.use('/digimons', raisingRoutes);
 app.use('/digimons', evolutionRoutes);
 app.use('/inventory', inventoryRoutes);
+app.use('/encyclopedia', encyclopediaRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
