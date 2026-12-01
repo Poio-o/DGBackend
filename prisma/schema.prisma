@@ -165,6 +165,8 @@ model Item {
   maxStack          Int             @default(99) @map("max_stack")
   usablePlatform    String          @default("AMBAS") @map("usable_platform") @db.VarChar(20)
   price             Int             @default(0)
+  currencyType      String          @default("FREE") @map("currency_type") @db.VarChar(10)
+  bundleItems       Json?           @map("bundle_items")
   hungerRestored    Int             @default(0) @map("hunger_restored")
   friendshipGain    Int             @default(0) @map("friendship_gain")
   fatigueRestored   Int             @default(0) @map("fatigue_restored")
