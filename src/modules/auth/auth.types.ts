@@ -13,7 +13,10 @@ export interface UserResponse {
   id: string;
   username: string;
   email: string;
+  bio: string;
   createdAt: Date;
+  freeCurrency: number;
+  premiumCurrency: number;
 }
 
 export interface AuthSuccessResponse {

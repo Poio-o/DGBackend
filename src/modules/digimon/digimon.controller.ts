@@ -25,6 +25,31 @@ export class DigimonController {
     }
   }
 
+  public static async setWalkingRoster(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      const userId = req.user?.sub;
+      if (!userId) {
+        throw new AppError('No autenticado', 401);
+      }
+
+      const data = await DigimonService.setWalkingRoster(
+        userId,
+        req.body?.digimonIds
+      );
+      res.status(200).json({
+        status: 'success',
+        message: 'Equipo móvil actualizado correctamente',
+        data,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public static async updateDigimon(
     req: Request,
     res: Response,
@@ -37,7 +62,7 @@ export class DigimonController {
       }
 
       const { id } = req.params;
-      const { nickname, isWalking } = req.body ?? {};
+      const { nickname, isWalking, isFarmWalking } = req.body ?? {};
 
       if (!id || typeof id !== 'string') {
         throw new AppError('Identificador de Digimon inválido', 400);
@@ -46,6 +71,7 @@ export class DigimonController {
       const result = await DigimonService.updateDigimon(userId, id, {
         nickname,
         isWalking,
+        isFarmWalking,
       });
 
       res.status(200).json({
@@ -76,7 +102,10 @@ export class DigimonController {
         throw new AppError('Identificador de Digimon inválido', 400);
       }
 
-      if (!nickname || typeof nickname !== 'string') {
+      if (
+        nickname === undefined ||
+        (nickname !== null && typeof nickname !== 'string')
+      ) {
         throw new AppError('Mote inválido', 400);
       }
 

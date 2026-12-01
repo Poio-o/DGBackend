@@ -24,13 +24,19 @@ export class AuthService {
     id: string;
     username: string;
     email: string;
+    bio: string;
     createdAt: Date;
+    freeCurrency: number;
+    premiumCurrency: number;
   }): UserResponse {
     return {
       id: user.id,
       username: user.username,
       email: user.email,
+      bio: user.bio,
       createdAt: user.createdAt,
+      freeCurrency: user.freeCurrency,
+      premiumCurrency: user.premiumCurrency,
     };
   }
 
@@ -149,5 +155,22 @@ export class AuthService {
     }
 
     return this.toUserResponse(user);
+  }
+
+  public static async updateProfileBio(userId: string, bio: string): Promise<UserResponse> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new AppError('Usuario no encontrado', 404);
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { bio },
+    });
+
+    return this.toUserResponse(updatedUser);
   }
 }

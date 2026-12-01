@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -7,6 +8,11 @@ const prisma = new PrismaClient();
 const CLOUDINARY_BASE_URL =
   process.env.CLOUDINARY_BASE_URL ||
   'https://res.cloudinary.com/mjznyz3n/image/upload';
+const SEED_USER_EMAIL = 'digimon@dghome.local';
+const SEED_USERNAME = 'digimon_seed';
+const SEED_PASSWORD_HASH =
+  '$2a$10$tlbr8Q3nYt2.3NfAHeTKb.3qvUInZLLoCa6c3q24Ba5xavBIHd4na';
+const SEED_DIGIMON_COUNT = 34;
 
 interface PreparedSpecies {
   species_id: string;
@@ -153,7 +159,10 @@ const INITIAL_ITEMS = [
 ];
 
 function toCloudinaryName(filename: string): string {
-  return filename.replace(/[^a-zA-Z0-9.-]/g, '_');
+  return filename
+    .replace(/[^a-zA-Z0-9.-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/_+(?=\.[^.]+$)/, '');
 }
 
 function getSpriteUrl(rawPath: string): string {
@@ -171,6 +180,50 @@ function getFullImageUrl(rawPath?: string | null): string | null {
   return `${CLOUDINARY_BASE_URL}/${folder}/${toCloudinaryName(filename!)}`;
 }
 
+function selectSeedSpecies(species: PreparedSpecies[]): PreparedSpecies[] {
+  if (species.length < SEED_DIGIMON_COUNT) {
+    throw new Error(
+      `El dataset debe tener al menos ${SEED_DIGIMON_COUNT} especies para la cuenta.`
+    );
+  }
+
+  const facets = ['generation', 'attribute', 'type'] as const;
+  const covered: Record<(typeof facets)[number], Set<string>> = {
+    generation: new Set(),
+    attribute: new Set(),
+    type: new Set(),
+  };
+  const remaining = [...species];
+  const selected: PreparedSpecies[] = [];
+
+  while (selected.length < SEED_DIGIMON_COUNT) {
+    let bestIndex = 0;
+    let bestScore = -1;
+
+    remaining.forEach((candidate, index) => {
+      const score = facets.reduce((total, facet) => {
+        const value = candidate[facet].trim();
+        if (!value || covered[facet].has(value)) return total;
+        const weight = facet === 'generation' ? 100 : facet === 'type' ? 10 : 2;
+        return total + weight;
+      }, 0);
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestIndex = index;
+      }
+    });
+
+    const [chosen] = remaining.splice(bestIndex, 1);
+    selected.push(chosen);
+    for (const facet of facets) {
+      covered[facet].add(chosen[facet].trim());
+    }
+  }
+
+  return selected;
+}
+
 async function main() {
   const dataFilePath = path.join(__dirname, 'digimons_data.json');
   console.log(`Cargando dataset desde ${dataFilePath}...`);
@@ -178,9 +231,17 @@ async function main() {
   const rawData = fs.readFileSync(dataFilePath, 'utf-8');
   const data: PreparedData = JSON.parse(rawData);
 
+  const existingSeedUser = await prisma.user.findUnique({
+    where: { email: SEED_USER_EMAIL },
+  });
+  if (existingSeedUser) {
+    await prisma.userDigimon.deleteMany({
+      where: { userId: existingSeedUser.id },
+    });
+  }
+
   console.log('Limpiando catálogo previo...');
   await prisma.evolutionPath.deleteMany();
-  await prisma.digimonSpecies.deleteMany();
 
   console.log(`Insertando ${data.species.length} especies con URLs de Cloudinary...`);
   const speciesData = data.species.map((s) => ({
@@ -204,11 +265,22 @@ async function main() {
   const BATCH_SIZE = 100;
   for (let i = 0; i < speciesData.length; i += BATCH_SIZE) {
     const batch = speciesData.slice(i, i + BATCH_SIZE);
-    await prisma.digimonSpecies.createMany({
-      data: batch,
-      skipDuplicates: true,
-    });
+    await Promise.all(
+      batch.map((species) =>
+        prisma.digimonSpecies.upsert({
+          where: { speciesId: species.speciesId },
+          update: species,
+          create: species,
+        })
+      )
+    );
   }
+  await prisma.digimonSpecies.deleteMany({
+    where: {
+      speciesId: { notIn: speciesData.map((species) => species.speciesId) },
+      userDigimons: { none: {} },
+    },
+  });
   console.log('Especies insertadas.');
 
   console.log(`Insertando ${data.evolution_paths.length} rutas de evolución...`);
@@ -246,6 +318,69 @@ async function main() {
       create: item,
     });
   }
+
+  const seedUser = await prisma.user.upsert({
+    where: { email: SEED_USER_EMAIL },
+    update: { username: SEED_USERNAME },
+    create: {
+      email: SEED_USER_EMAIL,
+      username: SEED_USERNAME,
+    },
+  });
+  await prisma.credential.upsert({
+    where: {
+      userId_provider: { userId: seedUser.id, provider: 'local' },
+    },
+    update: { secret: SEED_PASSWORD_HASH },
+    create: {
+      userId: seedUser.id,
+      provider: 'local',
+      secret: SEED_PASSWORD_HASH,
+    },
+  });
+
+  const seedSpecies = selectSeedSpecies(data.species);
+  await prisma.userDigimon.createMany({
+    data: seedSpecies.map((species) => ({
+      userId: seedUser.id,
+      speciesId: species.species_id,
+      nickname: null,
+      level: 10,
+      friendship: 50,
+      baseHp: species.base_hp,
+      baseSp: species.base_sp,
+      baseAtk: species.base_atk,
+      baseDef: species.base_def,
+      baseInt: species.base_int,
+      baseSpi: species.base_spi,
+      baseSpd: species.base_spd,
+      npHp: 15,
+      npSp: 15,
+      npAtk: 15,
+      npDef: 15,
+      npInt: 15,
+      npSpi: 15,
+      npSpd: 15,
+    })),
+  });
+
+  for (const item of INITIAL_ITEMS) {
+    await prisma.userInventory.upsert({
+      where: {
+        userId_itemId: { userId: seedUser.id, itemId: item.itemId },
+      },
+      update: { quantity: Math.min(item.maxStack, 10) },
+      create: {
+        userId: seedUser.id,
+        itemId: item.itemId,
+        quantity: Math.min(item.maxStack, 10),
+      },
+    });
+  }
+
+  console.log(
+    `Usuario ${SEED_USERNAME} creado con ${seedSpecies.length} Digimons y todos los objetos del catálogo.`
+  );
   console.log('Seed finalizado.');
 }
 

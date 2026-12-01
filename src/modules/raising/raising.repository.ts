@@ -105,6 +105,9 @@ export class RaisingRepository {
         403
       );
     }
+    if (digimon.isWalking) {
+      throw new AppError('Este Digimon está asignado al móvil', 409);
+    }
 
     const inventoryKey = this.getInventoryKey(userId, item.id);
     const inventoryItem = this.inventory.get(inventoryKey);
@@ -165,6 +168,9 @@ export class RaisingRepository {
         'No tienes permiso para entrenar a este Digimon',
         403
       );
+    }
+    if (digimon.isWalking) {
+      throw new AppError('Este Digimon está asignado al móvil', 409);
     }
 
     const decay = RaisingCalculator.calculateDecay(digimon, now);
@@ -266,6 +272,9 @@ export class RaisingRepository {
         'No tienes permiso para interactuar con este Digimon',
         403
       );
+    }
+    if (digimon.isWalking) {
+      throw new AppError('Este Digimon está asignado al móvil', 409);
     }
 
     const decay = RaisingCalculator.calculateDecay(digimon, now);
