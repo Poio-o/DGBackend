@@ -160,7 +160,7 @@ model Item {
   name              String          @db.VarChar(100)
   category          String          @db.VarChar(30)
   description       String          @db.Text
-  iconUrl           String          @map("icon_url") @db.VarChar(255)
+  iconUrl           String          @map("icon_url") @db.Text
   isStackable       Boolean         @default(true) @map("is_stackable")
   maxStack          Int             @default(99) @map("max_stack")
   usablePlatform    String          @default("AMBAS") @map("usable_platform") @db.VarChar(20)
