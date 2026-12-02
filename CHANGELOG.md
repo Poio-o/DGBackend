@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.5.0 - Soporte de Mapas Independientes de Granja por Digimon [US-15]
+
+### Añadido
+- Campo `farmMap` (`farm_map`, por defecto `'default'`) en el modelo `UserDigimon` de `prisma/schema.prisma` con valores permitidos `'default'`, `'beast'`, `'bird'` y `'dragon'` para asignar cada Digimon a un escenario independiente.
+- Exposición de `farmMap` en `UserDigimonSummary` (`GET /api/v1/digimons/mine`) y soporte en `EvolutionService.toUserDigimonSummary`.
+- Validación y persistencia de `farmMap` en `PATCH /api/v1/digimons/:id` (`DigimonController.updateDigimon`, `DigimonService.updateDigimon`, `DigimonRepository.updateDigimon`), rechazando valores no válidos con HTTP 400.
+
+### Archivos modificados
+- `prisma/schema.prisma` y `prisma/migrations/20261202164017_add_digimon_farm_map/` - Columna `farm_map` en `user_digimons`.
+- `src/modules/digimon/digimon.types.ts` - Tipo `FarmMapId` y constante `VALID_FARM_MAPS`.
+- `src/modules/digimon/digimon.repository.ts`, `digimon.service.ts`, `digimon.controller.ts` - Lectura, validación y guardado de `farmMap`.
+- `src/modules/evolution/evolution.service.ts` - Inclusión de `farmMap` en el resumen tras evolución.
+
+---
+
 ## v0.4.0 - Sistema Económico, Tienda y Control de Concurrencia [SUB-14-2]
 
 ### Añadido
