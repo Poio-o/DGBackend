@@ -1,6 +1,7 @@
 import { prisma } from '../../config/db';
 import type { Prisma } from '@prisma/client';
 import { AppError } from '../../utils/errors';
+import type { FarmMapId } from './digimon.types';
 import { MAX_WALKING_DIGIMONS } from './digimon.types';
 
 export type UserDigimonWithSpecies = Prisma.UserDigimonGetPayload<{
@@ -31,6 +32,7 @@ export class DigimonRepository {
       nickname?: string | null;
       isWalking?: boolean;
       isFarmWalking?: boolean;
+      farmMap?: FarmMapId;
     }
   ) {
     if (data.isWalking !== undefined || data.isFarmWalking !== undefined) {

@@ -2,12 +2,13 @@ import { AppError } from '../../utils/errors';
 import { DigimonRepository, type UserDigimonWithSpecies } from './digimon.repository';
 import { calculateTotalStats } from '../raising/raising.types';
 import type {
+  FarmMapId,
   UpdateDigimonDto,
   UpdateDigimonResponse,
   UpdateNicknameResponse,
   UserDigimonSummary,
 } from './digimon.types';
-import { MAX_WALKING_DIGIMONS } from './digimon.types';
+import { MAX_WALKING_DIGIMONS, VALID_FARM_MAPS } from './digimon.types';
 
 export class DigimonService {
   private static calculateMaxExp(level: number): number {
@@ -32,6 +33,9 @@ export class DigimonService {
       fatigue: d.fatigue,
       isWalking: d.isWalking,
       isFarmWalking: d.isFarmWalking,
+      farmMap: VALID_FARM_MAPS.includes((d as unknown as { farmMap?: FarmMapId }).farmMap as FarmMapId)
+        ? ((d as unknown as { farmMap: FarmMapId }).farmMap)
+        : 'default',
 
       speciesName: d.species.name,
       generation: d.species.generation,
@@ -113,6 +117,7 @@ export class DigimonService {
       nickname?: string | null;
       isWalking?: boolean;
       isFarmWalking?: boolean;
+      farmMap?: FarmMapId;
     } = {};
 
     if (payload.nickname !== undefined) {
@@ -140,10 +145,18 @@ export class DigimonService {
       updateData.isFarmWalking = payload.isFarmWalking;
     }
 
+    if (payload.farmMap !== undefined) {
+      if (typeof payload.farmMap !== 'string' || !VALID_FARM_MAPS.includes(payload.farmMap as FarmMapId)) {
+        throw new AppError('Mapa de granja inválido', 400);
+      }
+      updateData.farmMap = payload.farmMap as FarmMapId;
+    }
+
     if (
       updateData.nickname === undefined &&
       updateData.isWalking === undefined &&
-      updateData.isFarmWalking === undefined
+      updateData.isFarmWalking === undefined &&
+      updateData.farmMap === undefined
     ) {
       throw new AppError('No se proporcionaron campos válidos para actualizar', 400);
     }
@@ -162,11 +175,13 @@ export class DigimonService {
       digimonId,
       updateData
     );
+    const updatedMap = (updated as unknown as { farmMap?: FarmMapId }).farmMap;
     return {
       id: updated.digimonId,
       nickname: updated.nickname ?? existing.species.name,
       isWalking: updated.isWalking,
       isFarmWalking: updated.isFarmWalking,
+      farmMap: VALID_FARM_MAPS.includes(updatedMap as FarmMapId) ? (updatedMap as FarmMapId) : 'default',
     };
   }
 

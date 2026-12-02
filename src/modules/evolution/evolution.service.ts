@@ -1,6 +1,6 @@
 import { AppError } from '../../utils/errors';
 import { calculateTotalStats } from '../raising/raising.types';
-import type { UserDigimonSummary } from '../digimon/digimon.types';
+import { VALID_FARM_MAPS, type FarmMapId, type UserDigimonSummary } from '../digimon/digimon.types';
 import type { UserDigimonWithSpecies } from '../digimon/digimon.repository';
 import { EvolutionCalculator } from './evolutionCalculator';
 import { EvolutionRepository } from './evolution.repository';
@@ -25,6 +25,9 @@ export class EvolutionService {
       fatigue: d.fatigue,
       isWalking: d.isWalking,
       isFarmWalking: d.isFarmWalking,
+      farmMap: VALID_FARM_MAPS.includes((d as unknown as { farmMap?: FarmMapId }).farmMap as FarmMapId)
+        ? ((d as unknown as { farmMap: FarmMapId }).farmMap)
+        : 'default',
       speciesName: d.species.name,
       generation: d.species.generation,
       attribute: d.species.attribute,

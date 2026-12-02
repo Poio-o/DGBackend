@@ -145,6 +145,7 @@ model UserDigimon {
   fatigue    Int            @default(0)
   isWalking  Boolean        @default(false) @map("is_walking")
   isFarmWalking Boolean     @default(false) @map("is_farm_walking")
+  farmMap    String         @default("default") @map("farm_map") @db.VarChar(20)
 
   // Relaciones
   user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)

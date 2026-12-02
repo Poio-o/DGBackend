@@ -2,6 +2,15 @@ import type { DigimonTotalStats } from '../raising/raising.types';
 
 export const MAX_WALKING_DIGIMONS = 4;
 
+export type FarmMapId = 'default' | 'beast' | 'bird' | 'dragon';
+
+export const VALID_FARM_MAPS: readonly FarmMapId[] = [
+  'default',
+  'beast',
+  'bird',
+  'dragon',
+];
+
 export interface UserDigimonSummary {
   id: string;
   userId: string;
@@ -15,6 +24,7 @@ export interface UserDigimonSummary {
   fatigue: number;
   isWalking: boolean;
   isFarmWalking: boolean;
+  farmMap: FarmMapId;
 
   speciesName: string;
   generation: string;
@@ -64,6 +74,7 @@ export interface UpdateDigimonDto {
   nickname?: string | null;
   isWalking?: boolean;
   isFarmWalking?: boolean;
+  farmMap?: FarmMapId;
 }
 
 export interface UpdateDigimonResponse {
@@ -71,4 +82,5 @@ export interface UpdateDigimonResponse {
   nickname: string;
   isWalking: boolean;
   isFarmWalking: boolean;
+  farmMap: FarmMapId;
 }

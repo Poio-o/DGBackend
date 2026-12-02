@@ -62,7 +62,7 @@ export class DigimonController {
       }
 
       const { id } = req.params;
-      const { nickname, isWalking, isFarmWalking } = req.body ?? {};
+      const { nickname, isWalking, isFarmWalking, farmMap } = req.body ?? {};
 
       if (!id || typeof id !== 'string') {
         throw new AppError('Identificador de Digimon inválido', 400);
@@ -72,6 +72,7 @@ export class DigimonController {
         nickname,
         isWalking,
         isFarmWalking,
+        farmMap,
       });
 
       res.status(200).json({
