@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.4.0 - Sistema Económico, Tienda y Control de Concurrencia [SUB-14-2]
+
+### Añadido
+- Módulo completo de economía y tienda (`src/modules/shop/`) con arquitectura por capas (`types`, `repository`, `service`, `controller`, `routes`) montado en `src/app.ts`.
+- Campos `currencyType` (`FREE` para Bits / `PREMIUM` para Digirubíes) y `bundleItems` (`Json?` para paquetes de múltiples objetos) en el modelo `Item` de `prisma/schema.prisma`, junto con ampliación de `iconUrl` a `@db.Text`.
+- Transacciones atómicas en `ShopPrismaRepository.executePurchaseTransaction` mediante `prisma.$transaction` y bloqueo de fila (`SELECT "id" FROM "users" WHERE "id" = ... FOR UPDATE`) para evitar condiciones de carrera y doble gasto.
+- Soporte para compra de ítems individuales y paquetes (`MEGA_OFERTA`, `PAQUETE_INICIO`, `PAQUETE_DIGIMON`, `PAQUETE_RECURSOS`, `PAQUETE_GRANJERO`, `PAQUETE_COLECCIONISTA`), validando saldo suficiente (`400 Bad Request`) y límite de `maxStack` antes de confirmar en `UserInventory`.
+- Catálogo inicial poblado en `prisma/seed.ts` con todos los consumibles, huevos, accesorios, el cofre de Mega Oferta y los paquetes de cada categoría, ajustando `BATCH_SIZE = 5` para compatibilidad con el pool de Supabase.
+- Suite de 5 pruebas unitarias y de concurrencia en `src/modules/shop/shop.test.ts` (38 tests pasando en total), validando compras `FREE`/`PREMIUM`, entrega de paquetes, rechazo por saldo insuficiente y bloqueo ante compras paralelas.
+
+### Endpoints
+- `GET /api/v1/shop/items` - Devuelve el catálogo de la tienda (con soporte opcional `?category=...`) enriquecido con los nombres de los objetos de cada paquete.
+- `POST /api/v1/shop/buy` - Procesa una compra segura con validación de saldo, cantidad (`1–99`) y bloqueo transaccional `FOR UPDATE`.
+- `GET /api/v1/users/balance` - Consulta el saldo actualizado de `freeCurrency` (Bits) y `premiumCurrency` (Digirubíes) del usuario autenticado.
+
+### Archivos creados y modificados
+- `src/modules/shop/shop.types.ts` - Contratos y DTOs del módulo de tienda.
+- `src/modules/shop/shop.repository.ts` - Repositorio Prisma con transacción `FOR UPDATE`.
+- `src/modules/shop/shop.service.ts` - Validación de negocio y enriquecimiento del catálogo.
+- `src/modules/shop/shop.controller.ts` - Controladores HTTP para catálogo, balance y compra.
+- `src/modules/shop/shop.routes.ts` - Rutas protegidas por `authMiddleware`.
+- `src/modules/shop/shop.test.ts` - Pruebas unitarias y test de concurrencia de doble gasto.
+- `src/app.ts` - Registro de rutas `/shop` y `/users/balance`.
+- `prisma/schema.prisma` y `prisma/seed.ts` - Actualización de esquema y catálogo inicial.
+
+---
+
 ## v0.3.3 - Rutinas de Entrenamiento Físico y Mental, Descanso y Cálculo de Estadísticas [SUB-07-3]
 
 ### Añadido
