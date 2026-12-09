@@ -12,6 +12,7 @@ import inventoryRoutes from './modules/inventory/inventory.routes';
 import evolutionRoutes from './modules/evolution/evolution.routes';
 import encyclopediaRoutes from './modules/encyclopedia/encyclopedia.routes';
 import { shopRouter, userBalanceRouter } from './modules/shop/shop.routes';
+import syncRoutes from './modules/sync/sync.routes';
 
 const app = express();
 
@@ -37,6 +38,7 @@ app.get('/', (_req, res) => {
       inventory: `${env.API_PREFIX}/inventory`,
       shop: `${env.API_PREFIX}/shop`,
       balance: `${env.API_PREFIX}/users/balance`,
+      sync: '/api/sync/walker',
     },
   });
 });
@@ -52,6 +54,7 @@ app.use(`${env.API_PREFIX}/inventory`, inventoryRoutes);
 app.use(`${env.API_PREFIX}/encyclopedia`, encyclopediaRoutes);
 app.use(`${env.API_PREFIX}/shop`, shopRouter);
 app.use(`${env.API_PREFIX}/users`, userBalanceRouter);
+app.use(`${env.API_PREFIX}/sync`, syncRoutes);
 
 if (env.API_PREFIX !== '/api') {
   app.use('/api', healthRoutes);
@@ -63,6 +66,7 @@ if (env.API_PREFIX !== '/api') {
   app.use('/api/encyclopedia', encyclopediaRoutes);
   app.use('/api/shop', shopRouter);
   app.use('/api/users', userBalanceRouter);
+  app.use('/api/sync', syncRoutes);
 }
 
 app.use('/digimons', digimonRoutes);
@@ -72,6 +76,7 @@ app.use('/inventory', inventoryRoutes);
 app.use('/encyclopedia', encyclopediaRoutes);
 app.use('/shop', shopRouter);
 app.use('/users', userBalanceRouter);
+app.use('/sync', syncRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

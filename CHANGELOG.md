@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.6.0 - Sincronización Offline-First de Sesiones Walker con Idempotencia [SUB-18-3]
+
+### Añadido
+- Nuevo módulo `src/modules/sync/` (`sync.types.ts`, `sync.repository.ts`, `sync.service.ts`, `sync.controller.ts`, `sync.routes.ts`) montado en `/api/sync` y `${env.API_PREFIX}/sync`.
+- Endpoint transaccional `POST /api/sync/walker` protegido por `authMiddleware`:
+  - Verifica idempotencia en `WalkLog` por `sessionId`: si ya fue sincronizada por ese usuario devuelve `200 OK` (`Walk session already synchronized`) sin duplicar recompensas.
+  - Ejecuta en una única transacción `prisma.$transaction` con bloqueo `FOR UPDATE`: inserción en `WalkLog`, búsqueda del Digimon activo (`isWalking: true`), incremento de `currentExp` con subida de nivel (`level * 100`) y aumento de `friendship` acotado a `100`.
+- Suite de 4 pruebas unitarias en `src/modules/sync/sync.test.ts` validando sincronización inicial, subida de nivel, tope de amistad, idempotencia y rechazo `400` ante datos inválidos.
+
+### Endpoints
+- `POST /api/sync/walker` - Sincroniza sesiones de pasos offline y actualiza EXP/nivel/amistad del Digimon activo con idempotencia.
+
+### Archivos creados y modificados
+- `src/modules/sync/sync.types.ts`, `sync.repository.ts`, `sync.service.ts`, `sync.controller.ts`, `sync.routes.ts`, `sync.test.ts` - Módulo completo de sincronización Walker.
+- `src/app.ts` - Registro de rutas `/api/sync/walker` y `/api/v1/sync/walker`.
+
+---
+
 ## v0.5.0 - Soporte de Mapas Independientes de Granja por Digimon [US-15]
 
 ### Añadido
