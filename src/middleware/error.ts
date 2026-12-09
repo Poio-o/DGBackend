@@ -11,6 +11,7 @@ export function errorHandler(err: any, req: Request, res: Response, _next: NextF
   res.status(status).json({
     status: 'error',
     message: err.message || 'Error interno del servidor',
+    ...(err.details !== undefined && { details: err.details }),
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 }

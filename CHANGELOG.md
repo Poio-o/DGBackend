@@ -1,5 +1,79 @@
 # Changelog
 
+## v0.5.0 - Soporte de Mapas Independientes de Granja por Digimon [US-15]
+
+### Añadido
+- Campo `farmMap` (`farm_map`, por defecto `'default'`) en el modelo `UserDigimon` de `prisma/schema.prisma` con valores permitidos `'default'`, `'beast'`, `'bird'` y `'dragon'` para asignar cada Digimon a un escenario independiente.
+- Exposición de `farmMap` en `UserDigimonSummary` (`GET /api/v1/digimons/mine`) y soporte en `EvolutionService.toUserDigimonSummary`.
+- Validación y persistencia de `farmMap` en `PATCH /api/v1/digimons/:id` (`DigimonController.updateDigimon`, `DigimonService.updateDigimon`, `DigimonRepository.updateDigimon`), rechazando valores no válidos con HTTP 400.
+
+### Archivos modificados
+- `prisma/schema.prisma` y `prisma/migrations/20261202164017_add_digimon_farm_map/` - Columna `farm_map` en `user_digimons`.
+- `src/modules/digimon/digimon.types.ts` - Tipo `FarmMapId` y constante `VALID_FARM_MAPS`.
+- `src/modules/digimon/digimon.repository.ts`, `digimon.service.ts`, `digimon.controller.ts` - Lectura, validación y guardado de `farmMap`.
+- `src/modules/evolution/evolution.service.ts` - Inclusión de `farmMap` en el resumen tras evolución.
+
+---
+
+## v0.4.0 - Sistema Económico, Tienda y Control de Concurrencia [SUB-14-2]
+
+### Añadido
+- Módulo completo de economía y tienda (`src/modules/shop/`) con arquitectura por capas (`types`, `repository`, `service`, `controller`, `routes`) montado en `src/app.ts`.
+- Campos `currencyType` (`FREE` para Bits / `PREMIUM` para Digirubíes) y `bundleItems` (`Json?` para paquetes de múltiples objetos) en el modelo `Item` de `prisma/schema.prisma`, junto con ampliación de `iconUrl` a `@db.Text`.
+- Transacciones atómicas en `ShopPrismaRepository.executePurchaseTransaction` mediante `prisma.$transaction` y bloqueo de fila (`SELECT "id" FROM "users" WHERE "id" = ... FOR UPDATE`) para evitar condiciones de carrera y doble gasto.
+- Soporte para compra de ítems individuales y paquetes (`MEGA_OFERTA`, `PAQUETE_INICIO`, `PAQUETE_DIGIMON`, `PAQUETE_RECURSOS`, `PAQUETE_GRANJERO`, `PAQUETE_COLECCIONISTA`), validando saldo suficiente (`400 Bad Request`) y límite de `maxStack` antes de confirmar en `UserInventory`.
+- Catálogo inicial poblado en `prisma/seed.ts` con todos los consumibles, huevos, accesorios, el cofre de Mega Oferta y los paquetes de cada categoría, ajustando `BATCH_SIZE = 5` para compatibilidad con el pool de Supabase.
+- Suite de 5 pruebas unitarias y de concurrencia en `src/modules/shop/shop.test.ts` (38 tests pasando en total), validando compras `FREE`/`PREMIUM`, entrega de paquetes, rechazo por saldo insuficiente y bloqueo ante compras paralelas.
+
+### Endpoints
+- `GET /api/v1/shop/items` - Devuelve el catálogo de la tienda (con soporte opcional `?category=...`) enriquecido con los nombres de los objetos de cada paquete.
+- `POST /api/v1/shop/buy` - Procesa una compra segura con validación de saldo, cantidad (`1–99`) y bloqueo transaccional `FOR UPDATE`.
+- `GET /api/v1/users/balance` - Consulta el saldo actualizado de `freeCurrency` (Bits) y `premiumCurrency` (Digirubíes) del usuario autenticado.
+
+### Archivos creados y modificados
+- `src/modules/shop/shop.types.ts` - Contratos y DTOs del módulo de tienda.
+- `src/modules/shop/shop.repository.ts` - Repositorio Prisma con transacción `FOR UPDATE`.
+- `src/modules/shop/shop.service.ts` - Validación de negocio y enriquecimiento del catálogo.
+- `src/modules/shop/shop.controller.ts` - Controladores HTTP para catálogo, balance y compra.
+- `src/modules/shop/shop.routes.ts` - Rutas protegidas por `authMiddleware`.
+- `src/modules/shop/shop.test.ts` - Pruebas unitarias y test de concurrencia de doble gasto.
+- `src/app.ts` - Registro de rutas `/shop` y `/users/balance`.
+- `prisma/schema.prisma` y `prisma/seed.ts` - Actualización de esquema y catálogo inicial.
+
+---
+
+## v0.3.3 - Rutinas de Entrenamiento Físico y Mental, Descanso y Cálculo de Estadísticas [SUB-07-3]
+
+### Añadido
+- Endpoint transaccional `POST /api/v1/digimons/:id/train` protegido por autenticación Bearer (`authMiddleware`) para rutinas de entrenamiento de atributos específicos (HP, SP, ATK, DEF, INT, SPI, SPD).
+- Endpoint de descanso `POST /api/v1/digimons/:id/rest` protegido con `authMiddleware` para recuperación activa de fatiga (-40 puntos de fatiga por sesión de descanso acotado a 0).
+- Implementación de la fórmula matemática de estadísticas totales:
+  $$\text{totalStat} = \text{level} \times (\text{baseStat} + \text{npStat}) + \text{bonusStat}$$
+  calculada para los 7 atributos y expuesta en tiempo real en los resultados de entrenamiento, descanso y consulta de estado (`totalStats`).
+- Lógica de reemplazo determinista de estadísticas: al entrenar un atributo, el valor alcanzado reemplaza el registro anterior en lugar de acumularse/sumarse, permitiendo actualizar marcas de rendimiento personal.
+- Validación de reglas de negocio vitales:
+  - Bloqueo de sesiones de entrenamiento si la fatiga es $\ge 100$ (`400 Bad Request` indicando necesidad de descanso).
+  - Bloqueo de sesiones de entrenamiento si el hambre es $\ge 100$ (`400 Bad Request` indicando inanición).
+  - Desgaste físico/mental por entrenamiento (+20 puntos de fatiga, +10 puntos de hambre) acotados al rango [0, 100].
+- Evaluación de degradación temporal pasiva previa antes de ejecutar entrenamientos o descansos.
+- Soporte para desahogo de fatiga: un Digimon agotado recupera energía con `rest` y puede volver a entrenar de inmediato.
+- Batería de pruebas automatizadas ampliada a 33 tests unitarios y de integración HTTP (100% de tests aprobados), con una cobertura global del 82.83% de líneas y superior al 88% en el servicio de crianza.
+
+### Endpoints
+- `POST /api/v1/digimons/:id/train` - Realiza una sesión de entrenamiento sobre una estadística específica (HP, SP, ATK, DEF, INT, SPI, SPD), actualiza el bono/total y aumenta fatiga y hambre.
+- `POST /api/v1/digimons/:id/rest` - Ordena descansar al Digimon para reducir activamente 40 puntos de fatiga acumulada.
+
+### Archivos modificados
+- `src/modules/raising/raising.types.ts` - Tipos `TrainableStat`, `DigimonTotalStats`, `TrainRequestDto`, `TrainResult`, `RestResult` y función pura `calculateTotalStats`.
+- `src/modules/raising/raisingCalculator.ts` - Métodos utilitarios `calculateStatTotal` y `calculateBonusFromTotal`.
+- `src/modules/raising/raising.repository.ts` - Métodos transaccionales `executeTrainTransaction` y `executeRestTransaction`.
+- `src/modules/raising/raising.service.ts` - Implementación de `trainDigimon`, `restDigimon` y exposición de `totalStats` en `getDigimonStatus`.
+- `src/modules/raising/raising.controller.ts` - Controladores `train` y `rest` con validación exhaustiva de parámetros y códigos semánticos.
+- `src/modules/raising/raising.routes.ts` - Registro de rutas protegidas `POST /:id/train` y `POST /:id/rest`.
+- `src/modules/raising/raising.test.ts` - Suites completas de pruebas unitarias y de integración para entrenamiento y descanso (33 tests).
+
+---
+
 ## v0.3.2 - Endpoint Transaccional de Alimentación y Deducción de Inventario [SUB-07-2]
 
 ### Añadido

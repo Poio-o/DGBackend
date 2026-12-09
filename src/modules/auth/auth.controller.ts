@@ -103,4 +103,31 @@ export class AuthController {
       next(error);
     }
   }
+
+  public static async updateBio(
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> {
+    try {
+      if (!req.user?.sub) {
+        throw new AppError('No autenticado', 401);
+      }
+
+      const { bio } = req.body ?? {};
+      if (typeof bio !== 'string') {
+        throw new AppError('La biografía debe ser texto', 400);
+      }
+
+      const user = await AuthService.updateProfileBio(req.user.sub, bio);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Biografía actualizada con éxito',
+        user,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

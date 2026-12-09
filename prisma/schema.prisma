@@ -13,6 +13,7 @@ model User {
   id                   String             @id @default(cuid())
   email                String             @unique
   username             String             @unique
+  bio                  String             @default("") @db.Text
   createdAt            DateTime           @default(now()) @map("created_at")
   updatedAt            DateTime           @updatedAt @map("updated_at")
 
@@ -107,7 +108,7 @@ model UserDigimon {
   digimonId  String         @id @default(uuid()) @map("digimon_id") @db.VarChar(36)
   userId     String         @map("user_id")
   speciesId  String         @map("species_id") @db.VarChar(50)
-  nickname   String         @db.VarChar(50)
+  nickname   String?        @db.VarChar(50)
   level      Int            @default(1)
   currentExp Int            @default(0) @map("current_exp")
   friendship Int            @default(0)
@@ -143,6 +144,8 @@ model UserDigimon {
   hunger     Int            @default(100)
   fatigue    Int            @default(0)
   isWalking  Boolean        @default(false) @map("is_walking")
+  isFarmWalking Boolean     @default(false) @map("is_farm_walking")
+  farmMap    String         @default("default") @map("farm_map") @db.VarChar(20)
 
   // Relaciones
   user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -158,11 +161,13 @@ model Item {
   name              String          @db.VarChar(100)
   category          String          @db.VarChar(30)
   description       String          @db.Text
-  iconUrl           String          @map("icon_url") @db.VarChar(255)
+  iconUrl           String          @map("icon_url") @db.Text
   isStackable       Boolean         @default(true) @map("is_stackable")
   maxStack          Int             @default(99) @map("max_stack")
   usablePlatform    String          @default("AMBAS") @map("usable_platform") @db.VarChar(20)
   price             Int             @default(0)
+  currencyType      String          @default("FREE") @map("currency_type") @db.VarChar(10)
+  bundleItems       Json?           @map("bundle_items")
   hungerRestored    Int             @default(0) @map("hunger_restored")
   friendshipGain    Int             @default(0) @map("friendship_gain")
   fatigueRestored   Int             @default(0) @map("fatigue_restored")
