@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -13,6 +13,7 @@ const SEED_USERNAME = 'digimon_seed';
 const SEED_PASSWORD_HASH =
   '$2a$10$tlbr8Q3nYt2.3NfAHeTKb.3qvUInZLLoCa6c3q24Ba5xavBIHd4na';
 const SEED_DIGIMON_COUNT = 34;
+const EGG_CLOUDINARY_FOLDER = process.env.EGG_CLOUDINARY_FOLDER || 'DGImages/Eggs';
 
 interface PreparedSpecies {
   species_id: string;
@@ -873,6 +874,11 @@ function getFullImageUrl(rawPath?: string | null): string | null {
   return `${CLOUDINARY_BASE_URL}/${folder}/${toCloudinaryName(filename!)}`;
 }
 
+function getEggImageUrl(filename: string): string {
+  const prefix = EGG_CLOUDINARY_FOLDER.replace(/^\/+|\/+$/g, '');
+  return `${CLOUDINARY_BASE_URL}/${prefix}/${filename}`;
+}
+
 function selectSeedSpecies(species: PreparedSpecies[]): PreparedSpecies[] {
   if (species.length < SEED_DIGIMON_COUNT) {
     throw new Error(
@@ -1005,10 +1011,14 @@ async function main() {
 
   console.log(`Insertando ${INITIAL_ITEMS.length} items en items_catalog...`);
   for (const item of INITIAL_ITEMS) {
+    const itemData = {
+      ...item,
+      bundleItems: item.bundleItems ?? Prisma.DbNull,
+    };
     await prisma.item.upsert({
       where: { itemId: item.itemId },
-      update: item,
-      create: item,
+      update: itemData,
+      create: itemData,
     });
   }
 
