@@ -1,5 +1,45 @@
 # Changelog
 
+## v0.7.0 - Servicios Transaccionales de Intercambio Online y Límite Mensual [SUB-20-1]
+
+### Añadido
+- Nuevo módulo `src/modules/trades/` (`trades.types.ts`, `trades.service.ts`, `trades.repository.ts`, `trades.controller.ts`, `trades.routes.ts`) montado en `${env.API_PREFIX}/trades`, `/api/trades` y `/trades`.
+- Control estricto de límite mensual (máximo 3 intercambios completados al mes por cuenta) mediante `monthlyWebTradesLeft` y `lastTradeResetDate` con reseteo automático al iniciar un nuevo mes (`resolveMonthlyTradesLeft`).
+- Bloqueo de criaturas que están andando en el móvil (`isWalking: true`) tanto al crear ofertas como al aceptarlas (`409 Conflict`).
+- Transacción atómica en `TradesPrismaRepository.acceptTrade` con bloqueo ordenado de ambos usuarios (`FOR UPDATE`), intercambio simultáneo del `userId` de ambos Digimons (reubicándolos en el PC con `isFarmWalking: false` y `farmMap: 'default'`), registro en `UserEncyclopedia` y descuento simultáneo de cupo mensual.
+- Suite de 5 pruebas unitarias en `src/modules/trades/trades.test.ts` validando reseteo de mes, intercambio atómico, bloqueo de criaturas en paseo, límite mensual y rechazo/cancelación.
+
+### Endpoints
+- `POST /api/v1/trades/offer` - Envía una oferta de intercambio `WEB` pendiente a otro entrenador.
+- `GET /api/v1/trades/pending` - Lista ofertas recibidas, enviadas, historial y el contador `monthlyWebTradesLeft`.
+- `POST /api/v1/trades/accept` - Acepta un intercambio pendiente e intercambia ambos Digimons de forma atómica.
+- `POST /api/v1/trades/reject` - Rechaza (receptor) o cancela (emisor) un intercambio pendiente.
+- `GET /api/v1/trades/partners` - Busca entrenadores por username y lista sus Digimons disponibles para intercambio.
+
+### Archivos creados y modificados
+- `src/modules/trades/trades.types.ts`, `trades.service.ts`, `trades.repository.ts`, `trades.controller.ts`, `trades.routes.ts`, `trades.test.ts` - Módulo completo de intercambios online.
+- `src/app.ts` - Registro de rutas de `/trades`.
+
+---
+
+## v0.6.0 - Sincronización Offline-First de Sesiones Walker con Idempotencia [SUB-18-3]
+
+### Añadido
+- Nuevo módulo `src/modules/sync/` (`sync.types.ts`, `sync.repository.ts`, `sync.service.ts`, `sync.controller.ts`, `sync.routes.ts`) montado en `/api/sync` y `${env.API_PREFIX}/sync`.
+- Endpoint transaccional `POST /api/sync/walker` protegido por `authMiddleware`:
+  - Verifica idempotencia en `WalkLog` por `sessionId`: si ya fue sincronizada por ese usuario devuelve `200 OK` (`Walk session already synchronized`) sin duplicar recompensas.
+  - Ejecuta en una única transacción `prisma.$transaction` con bloqueo `FOR UPDATE`: inserción en `WalkLog`, búsqueda del Digimon activo (`isWalking: true`), incremento de `currentExp` con subida de nivel (`level * 100`) y aumento de `friendship` acotado a `100`.
+- Suite de 4 pruebas unitarias en `src/modules/sync/sync.test.ts` validando sincronización inicial, subida de nivel, tope de amistad, idempotencia y rechazo `400` ante datos inválidos.
+
+### Endpoints
+- `POST /api/sync/walker` - Sincroniza sesiones de pasos offline y actualiza EXP/nivel/amistad del Digimon activo con idempotencia.
+
+### Archivos creados y modificados
+- `src/modules/sync/sync.types.ts`, `sync.repository.ts`, `sync.service.ts`, `sync.controller.ts`, `sync.routes.ts`, `sync.test.ts` - Módulo completo de sincronización Walker.
+- `src/app.ts` - Registro de rutas `/api/sync/walker` y `/api/v1/sync/walker`.
+
+---
+
 ## v0.5.0 - Soporte de Mapas Independientes de Granja por Digimon [US-15]
 
 ### Añadido

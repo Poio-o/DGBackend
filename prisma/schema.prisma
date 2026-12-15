@@ -76,6 +76,7 @@ model DigimonSpecies {
   evolutionsTo        EvolutionPath[]    @relation("EvolutionsTo")
   userDigimons        UserDigimon[]
   encyclopediaEntries UserEncyclopedia[]
+  eggPools            EggPool[]
 
   @@map("digimon_species")
 }
@@ -177,8 +178,10 @@ model Item {
   walkMultiplier    Float           @default(1.0) @map("walk_multiplier")
   walkDurationSteps Int             @default(0) @map("walk_duration_steps")
   stepsToHatch      Int             @default(0) @map("steps_to_hatch")
+  hatchDurationMinutes Int             @default(360) @map("hatch_duration_minutes")
 
   inventories       UserInventory[]
+  eggPools             EggPool[]
 
   @@map("items_catalog")
 }
@@ -226,6 +229,20 @@ model IncubatorSlot {
 
   @@unique([userId, slotNumber])
   @@map("incubator_slots")
+}
+
+model EggPool {
+  id        Int            @id @default(autoincrement())
+  eggItemId String         @map("egg_item_id") @db.VarChar(50)
+  speciesId String         @map("species_id") @db.VarChar(50)
+  weight    Int            @default(10)
+
+  eggItem   Item           @relation(fields: [eggItemId], references: [itemId], onDelete: Cascade)
+  species   DigimonSpecies @relation(fields: [speciesId], references: [speciesId], onDelete: Cascade)
+
+  @@unique([eggItemId, speciesId])
+  @@index([eggItemId])
+  @@map("egg_pools")
 }
 
 // 6. Paseos Offline
