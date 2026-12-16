@@ -1,7 +1,7 @@
 export interface ItemDefinition {
   id: string;
   name: string;
-  category: 'FOOD' | 'MEDICINE' | 'TRAINING';
+  category: 'COMIDA' | 'MEDICINE' | 'TRAINING';
   iconUrl: string;
   description: string;
   hungerRestore: number;
@@ -12,7 +12,7 @@ export const FOOD_CATALOG: Record<string, ItemDefinition> = {
   meat_common: {
     id: 'meat_common',
     name: 'Carne Común',
-    category: 'FOOD',
+    category: 'COMIDA',
     iconUrl: '/icons/items/meat_common.png',
     description: 'Carne básica para alimentar Digimons.',
     hungerRestore: 25,
@@ -21,7 +21,7 @@ export const FOOD_CATALOG: Record<string, ItemDefinition> = {
   meat_giant: {
     id: 'meat_giant',
     name: 'Carne Gigante',
-    category: 'FOOD',
+    category: 'COMIDA',
     iconUrl: '/icons/items/meat_giant.png',
     description: 'Carne nutritiva que sacia el doble.',
     hungerRestore: 50,
@@ -30,7 +30,7 @@ export const FOOD_CATALOG: Record<string, ItemDefinition> = {
   sirloin: {
     id: 'sirloin',
     name: 'Solomillo Selecto',
-    category: 'FOOD',
+    category: 'COMIDA',
     iconUrl: '/icons/items/sirloin.png',
     description: 'Carne de la más alta calidad, elimina todo el hambre.',
     hungerRestore: 100,

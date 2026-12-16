@@ -81,7 +81,7 @@ export class RaisingService {
       );
     }
 
-    if (item.category !== 'FOOD') {
+    if (item.category !== 'COMIDA') {
       throw new AppError(
         'El objeto seleccionado no es un alimento comestible',
         400
