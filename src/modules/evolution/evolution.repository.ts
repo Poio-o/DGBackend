@@ -140,6 +140,8 @@ export class EvolutionRepository {
         data: {
           speciesId: nextSpecies.speciesId,
           nickname: nextNickname,
+          level: 1,
+          currentExp: 0,
           baseHp: nextSpecies.baseHp,
           baseSp: nextSpecies.baseSp,
           baseAtk: nextSpecies.baseAtk,
