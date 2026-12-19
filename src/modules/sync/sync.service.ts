@@ -2,6 +2,8 @@ import { AppError } from '../../utils/errors';
 import { SyncPrismaRepository } from './sync.repository';
 import type {
   SyncRepositoryPort,
+  WalkDigimonRewardDto,
+  WalkDropRewardDto,
   WalkSyncRequestDto,
   WalkSyncResponseDto,
 } from './sync.types';
@@ -27,6 +29,49 @@ function assertNonNegativeInt(value: unknown, fieldName: string): number {
     throw new AppError(`${fieldName} debe ser un entero mayor o igual a 0`, 400);
   }
   return value;
+}
+
+function parseDigimonRewards(raw: unknown): WalkDigimonRewardDto[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    throw new AppError('digimonRewards debe ser una lista', 400);
+  }
+
+  return raw.map((entry, idx) => {
+    const item = entry as Partial<WalkDigimonRewardDto> | null;
+    const digimonId = typeof item?.digimonId === 'string' ? item.digimonId.trim() : '';
+    if (!digimonId) {
+      throw new AppError(`digimonRewards[${idx}].digimonId es obligatorio`, 400);
+    }
+    return {
+      digimonId,
+      expGained: assertNonNegativeInt(item?.expGained, `digimonRewards[${idx}].expGained`),
+      friendshipGained: assertNonNegativeInt(
+        item?.friendshipGained,
+        `digimonRewards[${idx}].friendshipGained`
+      ),
+    };
+  });
+}
+
+function parseDrops(raw: unknown): WalkDropRewardDto[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) {
+    throw new AppError('drops debe ser una lista', 400);
+  }
+
+  return raw.map((entry, idx) => {
+    const item = entry as Partial<WalkDropRewardDto> | null;
+    const itemId = typeof item?.itemId === 'string' ? item.itemId.trim() : '';
+    if (!itemId) {
+      throw new AppError(`drops[${idx}].itemId es obligatorio`, 400);
+    }
+    const quantity = assertNonNegativeInt(item?.quantity, `drops[${idx}].quantity`);
+    if (quantity <= 0) {
+      throw new AppError(`drops[${idx}].quantity debe ser mayor que 0`, 400);
+    }
+    return { itemId, quantity };
+  });
 }
 
 export class SyncService {
@@ -62,6 +107,8 @@ export class SyncService {
       rawPayload.friendshipGained,
       'friendshipGained'
     );
+    const digimonRewards = parseDigimonRewards(rawPayload.digimonRewards);
+    const drops = parseDrops(rawPayload.drops);
 
     return this.repository.syncWalkSession(userId, {
       sessionId,
@@ -70,6 +117,8 @@ export class SyncService {
       endTime,
       expGained,
       friendshipGained,
+      digimonRewards,
+      drops,
     });
   }
 }
