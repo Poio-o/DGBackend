@@ -656,7 +656,7 @@ const INITIAL_ITEMS = [
     name: 'Cofre Supremo del Mundo Digital',
     category: 'MEGA_OFERTA',
     description:
-      'Oferta especial: 1 Digihuevo de Fuego, 15 Poción de Salud, 15 Poción de Energía SP, 10 Chip de Ataque +10, 5 Spray de Amistad, 25 Carne Gigante, 30 Manzana Digi, 30 Pescado Digi, Gafas de Aventurero y Sombrero Pirata.',
+      'Oferta especial: 1 Digihuevo Rojo, 15 Poción de Salud, 15 Poción de Energía SP, 10 Chip de Ataque +10, 5 Spray de Amistad, 25 Carne Gigante, 30 Manzana Digi, 30 Pescado Digi, Gafas de Aventurero y Sombrero Pirata.',
     iconUrl: createSvgIcon(
       '<rect x="6" y="18" width="36" height="22" rx="4" fill="#b45309" stroke="#fbbf24" stroke-width="2.5"/><path d="M6 20 Q24 10 42 20 Z" fill="#d97706" stroke="#fbbf24" stroke-width="2.5"/><rect x="20" y="21" width="8" height="10" rx="2" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/><polygon points="24,6 26,11 31,11 27,14 28,19 24,16 20,19 21,14 17,11 22,11" fill="#fde047"/>'
     ),
@@ -666,7 +666,7 @@ const INITIAL_ITEMS = [
     price: 1000,
     currencyType: 'PREMIUM',
     bundleItems: [
-      { itemId: 'egg_fire', quantity: 1 },
+      { itemId: 'egg_red', quantity: 1 },
       { itemId: 'potion_hp', quantity: 15 },
       { itemId: 'potion_sp', quantity: 15 },
       { itemId: 'chip_atk_10', quantity: 10 },
@@ -777,7 +777,7 @@ const INITIAL_ITEMS = [
     itemId: 'pack_digimon_incubator',
     name: 'Pack Incubadora Elemental',
     category: 'PAQUETE_DIGIMON',
-    description: '1 Digihuevo de Fuego, 5 Poción de Salud, 5 Carne Gigante y 2 Spray de Amistad.',
+    description: '1 Digihuevo Rojo, 5 Poción de Salud, 5 Carne Gigante y 2 Spray de Amistad.',
     iconUrl: createSvgIcon(
       '<rect x="11" y="9" width="26" height="30" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/><ellipse cx="24" cy="25" rx="8" ry="10" fill="#dc2626" stroke="#fde047" stroke-width="2"/><rect x="13" y="36" width="22" height="4" rx="2" fill="#94a3b8"/>'
     ),
@@ -787,7 +787,7 @@ const INITIAL_ITEMS = [
     price: 350,
     currencyType: 'PREMIUM',
     bundleItems: [
-      { itemId: 'egg_fire', quantity: 1 },
+      { itemId: 'egg_red', quantity: 1 },
       { itemId: 'potion_hp', quantity: 5 },
       { itemId: 'meat_giant', quantity: 5 },
       { itemId: 'friendship_spray', quantity: 2 },
@@ -835,7 +835,7 @@ const INITIAL_ITEMS = [
     itemId: 'pack_digimon_master',
     name: 'Pack Maestro Domador',
     category: 'PAQUETE_DIGIMON',
-    description: '1 Digihuevo de Fuego, 1 Digihuevo de Agua, 10 Chip de Ataque +10 y 10 Poción de Salud.',
+    description: '1 Digihuevo Rojo, 1 Digihuevo Nube Celeste, 10 Chip de Ataque +10 y 10 Poción de Salud.',
     iconUrl: createSvgIcon(
       '<ellipse cx="18" cy="25" rx="9" ry="12" fill="#dc2626" stroke="#fde047" stroke-width="2"/><ellipse cx="30" cy="25" rx="9" ry="12" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>'
     ),
@@ -845,8 +845,8 @@ const INITIAL_ITEMS = [
     price: 650,
     currencyType: 'PREMIUM',
     bundleItems: [
-      { itemId: 'egg_fire', quantity: 1 },
-      { itemId: 'egg_water', quantity: 1 },
+      { itemId: 'egg_red', quantity: 1 },
+      { itemId: 'egg_sky_cloud', quantity: 1 },
       { itemId: 'chip_atk_10', quantity: 10 },
       { itemId: 'potion_hp', quantity: 10 },
     ],
@@ -1058,45 +1058,45 @@ const INITIAL_ITEMS = [
 ];
 
 const EGG_POOLS_SEED: Array<{ eggItemId: string; speciesId: string; weight: number }> = [
-  { eggItemId: 'egg_yellow_polkadot', speciesId: 'botamon', weight: 25 },
+  { eggItemId: 'egg_yellow_polkadot', speciesId: 'botamon', weight: 20 },
   { eggItemId: 'egg_yellow_polkadot', speciesId: 'chibickmon', weight: 20 },
   { eggItemId: 'egg_yellow_polkadot', speciesId: 'koromon', weight: 20 },
   { eggItemId: 'egg_yellow_polkadot', speciesId: 'tokomon', weight: 20 },
-  { eggItemId: 'egg_yellow_polkadot', speciesId: 'kekkomon', weight: 15 },
+  { eggItemId: 'egg_yellow_polkadot', speciesId: 'kekkomon', weight: 20 },
 
-  { eggItemId: 'egg_cyan_striped', speciesId: 'fusamon', weight: 25 },
+  { eggItemId: 'egg_cyan_striped', speciesId: 'fusamon', weight: 20 },
   { eggItemId: 'egg_cyan_striped', speciesId: 'puwamon', weight: 20 },
   { eggItemId: 'egg_cyan_striped', speciesId: 'bowmon', weight: 20 },
   { eggItemId: 'egg_cyan_striped', speciesId: 'wanyamon', weight: 20 },
-  { eggItemId: 'egg_cyan_striped', speciesId: 'pinamon', weight: 15 },
+  { eggItemId: 'egg_cyan_striped', speciesId: 'pinamon', weight: 20 },
 
-  { eggItemId: 'egg_purple_swirled', speciesId: 'puttimon', weight: 25 },
+  { eggItemId: 'egg_purple_swirled', speciesId: 'puttimon', weight: 20 },
   { eggItemId: 'egg_purple_swirled', speciesId: 'pafumon', weight: 20 },
-  { eggItemId: 'egg_purple_swirled', speciesId: 'pupumon', weight: 15 },
+  { eggItemId: 'egg_purple_swirled', speciesId: 'pupumon', weight: 20 },
   { eggItemId: 'egg_purple_swirled', speciesId: 'culumon', weight: 20 },
   { eggItemId: 'egg_purple_swirled', speciesId: 'chicchimon', weight: 20 },
 
   { eggItemId: 'egg_white_sploch', speciesId: 'keemon', weight: 20 },
   { eggItemId: 'egg_white_sploch', speciesId: 'pusumon', weight: 20 },
-  { eggItemId: 'egg_white_sploch', speciesId: 'yarmon', weight: 20 },
+  { eggItemId: 'egg_white_sploch', speciesId: 'yarmon', weight: 15 },
   { eggItemId: 'egg_white_sploch', speciesId: 'kyaromon', weight: 15 },
   { eggItemId: 'egg_white_sploch', speciesId: 'pusurimon', weight: 15 },
-  { eggItemId: 'egg_white_sploch', speciesId: 'babydmon', weight: 10 },
+  { eggItemId: 'egg_white_sploch', speciesId: 'babydmon', weight: 15 },
 
-  { eggItemId: 'egg_magenta', speciesId: 'cotsucomon', weight: 20 },
-  { eggItemId: 'egg_magenta', speciesId: 'sakumon', weight: 20 },
+  { eggItemId: 'egg_magenta', speciesId: 'cotsucomon', weight: 15 },
+  { eggItemId: 'egg_magenta', speciesId: 'sakumon', weight: 15 },
   { eggItemId: 'egg_magenta', speciesId: 'bombmon', weight: 15 },
   { eggItemId: 'egg_magenta', speciesId: 'kakkinmon', weight: 15 },
-  { eggItemId: 'egg_magenta', speciesId: 'sakuttomon', weight: 10 },
-  { eggItemId: 'egg_magenta', speciesId: 'kozenimon', weight: 10 },
+  { eggItemId: 'egg_magenta', speciesId: 'sakuttomon', weight: 15 },
+  { eggItemId: 'egg_magenta', speciesId: 'kozenimon', weight: 15 },
   { eggItemId: 'egg_magenta', speciesId: 'pickmon_silver', weight: 10 },
 
-  { eggItemId: 'egg_red', speciesId: 'petitmon', weight: 25 },
+  { eggItemId: 'egg_red', speciesId: 'petitmon', weight: 20 },
   { eggItemId: 'egg_red', speciesId: 'curimon', weight: 20 },
   { eggItemId: 'egg_red', speciesId: 'fufumon', weight: 15 },
   { eggItemId: 'egg_red', speciesId: 'gurimon', weight: 15 },
   { eggItemId: 'egg_red', speciesId: 'fluffymon', weight: 15 },
-  { eggItemId: 'egg_red', speciesId: 'sunmon', weight: 10 },
+  { eggItemId: 'egg_red', speciesId: 'sunmon', weight: 15 },
 
   { eggItemId: 'egg_yellow_triangle', speciesId: 'punimon', weight: 20 },
   { eggItemId: 'egg_yellow_triangle', speciesId: 'kekomon', weight: 15 },
@@ -1290,6 +1290,9 @@ async function main() {
   console.log('Rutas de evolución insertadas.');
 
   console.log(`Insertando ${INITIAL_ITEMS.length} items en items_catalog...`);
+  await prisma.item.deleteMany({
+    where: { itemId: { in: ['egg_fire', 'egg_water'] } },
+  });
   for (const item of INITIAL_ITEMS) {
     const itemData = {
       ...item,
