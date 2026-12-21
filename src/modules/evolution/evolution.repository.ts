@@ -105,13 +105,10 @@ export class EvolutionRepository {
 
       const currentDigimon = await tx.userDigimon.findUnique({
         where: { digimonId },
-        select: { userId: true, isWalking: true },
+        select: { userId: true },
       });
       if (!currentDigimon || currentDigimon.userId !== userId) {
         throw new AppError('Digimon no encontrado', 404);
-      }
-      if (currentDigimon.isWalking) {
-        throw new AppError('Este Digimon está asignado al móvil', 409);
       }
 
       if (requiredItemId) {

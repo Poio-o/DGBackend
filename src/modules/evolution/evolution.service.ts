@@ -71,10 +71,6 @@ export class EvolutionService {
     if (digimon.userId !== userId) {
       throw new AppError('No tienes permiso para consultar este Digimon', 403);
     }
-    if (digimon.isWalking) {
-      throw new AppError('Este Digimon está asignado al móvil', 409);
-    }
-
     const forwardPaths = digimon.species.evolutionsFrom;
     const backwardPaths = digimon.species.evolutionsTo;
 
@@ -126,10 +122,6 @@ export class EvolutionService {
     if (digimon.userId !== userId) {
       throw new AppError('No tienes permiso para evolucionar este Digimon', 403);
     }
-    if (digimon.isWalking) {
-      throw new AppError('Este Digimon está asignado al móvil', 409);
-    }
-
     if (direction === 'de-evolve') {
       const backwardPaths = digimon.species.evolutionsTo;
       if (backwardPaths.length === 0) {
