@@ -8,6 +8,7 @@ import {
   type DigimonTotalStats,
   type FeedResult,
   type PlayerDigimon,
+  type PersistentFeedResult,
   type RaisingBalanceConfig,
   type RestResult,
   type TemporalCalculationResult,
@@ -67,6 +68,25 @@ export class RaisingService {
         'El identificador del objeto (itemId) es obligatorio',
         400
       );
+    }
+
+    public static async feedOwnedDigimon(
+      userId: string,
+      digimonId: string,
+      itemId: string
+    ): Promise<PersistentFeedResult> {
+      if (!itemId || typeof itemId !== 'string' || itemId.trim() === '') {
+        throw new AppError('El identificador del objeto (itemId) es obligatorio', 400);
+      }
+      if (!digimonId || typeof digimonId !== 'string' || digimonId.trim() === '') {
+        throw new AppError('El identificador del Digimon es obligatorio', 400);
+      }
+
+      return RaisingRepository.executePersistentFeedTransaction({
+        userId,
+        digimonId: digimonId.trim(),
+        itemId: itemId.trim(),
+      });
     }
 
     if (!digimonId || typeof digimonId !== 'string' || digimonId.trim() === '') {

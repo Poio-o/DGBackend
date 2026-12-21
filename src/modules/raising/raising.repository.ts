@@ -1,4 +1,5 @@
 import { AppError } from '../../utils/errors';
+import { prisma } from '../../config/db';
 import { RaisingCalculator } from './raisingCalculator';
 import type { ItemDefinition } from './items.catalog';
 import {
@@ -6,6 +7,7 @@ import {
   calculateTotalStats,
   type FeedResult,
   type PlayerDigimon,
+  type PersistentFeedResult,
   type RestResult,
   type TrainResult,
   type TrainableStat,
@@ -97,6 +99,98 @@ export class RaisingRepository {
     const digimon = await this.findDigimonById(digimonId);
     if (!digimon) {
       throw new AppError('El Digimon especificado no existe', 404);
+    }
+
+    public static async executePersistentFeedTransaction(params: {
+      userId: string;
+      digimonId: string;
+      itemId: string;
+    }): Promise<PersistentFeedResult> {
+      const { userId, digimonId, itemId } = params;
+
+      return prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+
+        const digimon = await tx.userDigimon.findFirst({
+          where: { digimonId, userId },
+          select: {
+            digimonId: true,
+            hunger: true,
+            fatigue: true,
+            friendship: true,
+            isWalking: true,
+          },
+        });
+        if (!digimon) {
+          throw new AppError('El Digimon especificado no existe', 404);
+        }
+        if (digimon.isWalking) {
+          throw new AppError('Este Digimon está asignado al móvil', 409);
+        }
+
+        const item = await tx.item.findUnique({
+          where: { itemId },
+          select: { itemId: true, name: true, category: true, hungerRestored: true, friendshipGain: true },
+        });
+        if (!item) {
+          throw new AppError('El objeto seleccionado no existe en el catálogo', 404);
+        }
+        if (item.category !== 'COMIDA') {
+          throw new AppError('El objeto seleccionado no es un alimento comestible', 400);
+        }
+
+        const inventory = await tx.userInventory.findUnique({
+          where: { userId_itemId: { userId, itemId } },
+          select: { id: true, quantity: true },
+        });
+        if (!inventory || inventory.quantity <= 0) {
+          throw new AppError(
+            'No dispones de unidades suficientes de este objeto en el inventario',
+            400
+          );
+        }
+
+        const consumed = await tx.userInventory.updateMany({
+          where: { id: inventory.id, quantity: { gt: 0 } },
+          data: { quantity: { decrement: 1 } },
+        });
+        if (consumed.count !== 1) {
+          throw new AppError(
+            'No dispones de unidades suficientes de este objeto en el inventario',
+            400
+          );
+        }
+
+        const remainingQuantity = inventory.quantity - 1;
+        if (remainingQuantity === 0) {
+          await tx.userInventory.delete({ where: { id: inventory.id } });
+        }
+
+        const updatedDigimon = await tx.userDigimon.update({
+          where: { digimonId: digimon.digimonId },
+          data: {
+            hunger: Math.max(0, digimon.hunger - item.hungerRestored),
+            friendship: Math.min(100, digimon.friendship + item.friendshipGain),
+          },
+          select: { digimonId: true, hunger: true, fatigue: true, friendship: true },
+        });
+
+        return {
+          digimon: {
+            id: updatedDigimon.digimonId,
+            hunger: updatedDigimon.hunger,
+            fatigue: updatedDigimon.fatigue,
+            friendship: updatedDigimon.friendship,
+          },
+          consumedItem: {
+            id: item.itemId,
+            name: item.name,
+            hungerRestore: item.hungerRestored,
+            friendshipGain: item.friendshipGain,
+          },
+          remainingQuantity,
+        };
+      });
     }
 
     if (digimon.userId !== userId) {
