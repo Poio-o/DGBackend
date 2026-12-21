@@ -28,7 +28,7 @@ export class RaisingController {
         );
       }
 
-      const result = await RaisingService.feedDigimon(userId, id, itemId);
+      const result = await RaisingService.feedOwnedDigimon(userId, id, itemId);
 
       res.status(200).json({
         status: 'success',

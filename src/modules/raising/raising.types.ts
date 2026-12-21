@@ -163,6 +163,22 @@ export interface FeedResult {
   remainingQuantity: number;
 }
 
+export interface PersistentFeedResult {
+  digimon: {
+    id: string;
+    hunger: number;
+    fatigue: number;
+    friendship: number;
+  };
+  consumedItem: {
+    id: string;
+    name: string;
+    hungerRestore: number;
+    friendshipGain: number;
+  };
+  remainingQuantity: number;
+}
+
 export interface TrainRequestDto {
   stat: TrainableStat;
   newTotal?: number;
