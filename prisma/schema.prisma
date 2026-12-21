@@ -36,6 +36,10 @@ model User {
   walkLogs             WalkLog[]
   sentTrades           Trade[]            @relation("SentTrades")
   receivedTrades       Trade[]            @relation("ReceivedTrades")
+  sentFriendships      Friendship[]       @relation("SentFriendships")
+  receivedFriendships  Friendship[]       @relation("ReceivedFriendships")
+  sentMessages         DirectMessage[]    @relation("SentMessages")
+  receivedMessages     DirectMessage[]    @relation("ReceivedMessages")
 
   @@map("users")
 }
@@ -280,4 +284,38 @@ model Trade {
   @@index([senderUserId])
   @@index([receiverUserId])
   @@map("trades")
+}
+
+// Módulo Social: Amistades y Chat 1-a-1
+model Friendship {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  requesterId String   @map("requester_id")
+  addresseeId String   @map("addressee_id")
+  status      String   @default("PENDING") @db.VarChar(20) // "PENDING", "ACCEPTED", "REJECTED"
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  requester   User     @relation("SentFriendships", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   User     @relation("ReceivedFriendships", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([requesterId])
+  @@index([addresseeId])
+  @@map("friendships")
+}
+
+model DirectMessage {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  senderId   String   @map("sender_id")
+  receiverId String   @map("receiver_id")
+  content    String   @db.Text
+  isRead     Boolean  @default(false) @map("is_read")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, receiverId, createdAt])
+  @@index([receiverId, isRead])
+  @@map("direct_messages")
 }

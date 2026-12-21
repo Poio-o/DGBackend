@@ -15,6 +15,8 @@ import { shopRouter, userBalanceRouter } from './modules/shop/shop.routes';
 import syncRoutes from './modules/sync/sync.routes';
 import tradesRoutes from './modules/trades/trades.routes';
 import incubatorRoutes from './modules/incubator/incubator.routes';
+import friendsRoutes from './modules/friends/friends.routes';
+import chatRoutes from './modules/chat/chat.routes';
 
 const app = express();
 
@@ -42,6 +44,8 @@ app.get('/', (_req, res) => {
       balance: `${env.API_PREFIX}/users/balance`,
       sync: '/api/sync/walker',
       trades: `${env.API_PREFIX}/trades`,
+      friends: `${env.API_PREFIX}/friends`,
+      chat: `${env.API_PREFIX}/chat`,
     },
   });
 });
@@ -60,6 +64,8 @@ app.use(`${env.API_PREFIX}/users`, userBalanceRouter);
 app.use(`${env.API_PREFIX}/sync`, syncRoutes);
 app.use(`${env.API_PREFIX}/trades`, tradesRoutes);
 app.use(`${env.API_PREFIX}/incubator`, incubatorRoutes);
+app.use(`${env.API_PREFIX}/friends`, friendsRoutes);
+app.use(`${env.API_PREFIX}/chat`, chatRoutes);
 
 if (env.API_PREFIX !== '/api') {
   app.use('/api', healthRoutes);
@@ -74,6 +80,8 @@ if (env.API_PREFIX !== '/api') {
   app.use('/api/sync', syncRoutes);
   app.use('/api/trades', tradesRoutes);
   app.use('/api/incubator', incubatorRoutes);
+  app.use('/api/friends', friendsRoutes);
+  app.use('/api/chat', chatRoutes);
 }
 
 app.use('/digimons', digimonRoutes);
@@ -86,6 +94,8 @@ app.use('/users', userBalanceRouter);
 app.use('/sync', syncRoutes);
 app.use('/trades', tradesRoutes);
 app.use('/incubator', incubatorRoutes);
+app.use('/friends', friendsRoutes);
+app.use('/chat', chatRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

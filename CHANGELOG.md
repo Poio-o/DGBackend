@@ -1,5 +1,30 @@
 # Changelog
 
+## v0.8.0 - Módulo Social: Amistades y Chat 1-a-1 [SUB-26-1] [SUB-26-2]
+
+### Añadido
+- **[SUB-26-1]** Nuevos modelos `Friendship` (`friendships`) y `DirectMessage` (`direct_messages`) en `prisma/schema.prisma`, junto con sus relaciones en `User` (`sentFriendships`, `receivedFriendships`, `sentMessages`, `receivedMessages`), restricción única `@@unique([requesterId, addresseeId])` e índices para consultas sociales y de chat.
+- **[SUB-26-2]** Nuevo módulo `src/modules/friends/` (`friends.types.ts`, `friends.repository.ts`, `friends.service.ts`, `friends.controller.ts`, `friends.routes.ts`) montado en `${env.API_PREFIX}/friends`, `/api/friends` y `/friends`.
+- **[SUB-26-2]** Nuevo módulo `src/modules/chat/` (`chat.types.ts`, `chat.repository.ts`, `chat.service.ts`, `chat.controller.ts`, `chat.routes.ts`) montado en `${env.API_PREFIX}/chat`, `/api/chat` y `/chat`.
+- Suites de pruebas unitarias en `src/modules/friends/friends.test.ts` (5 pruebas) y `src/modules/chat/chat.test.ts` (4 pruebas) validando búsqueda, solicitudes, aceptación/rechazo, bloqueo de chat a no amigos, validación de contenido y marcado de mensajes leídos.
+
+### Endpoints
+- `GET /api/v1/friends` - Lista amigos aceptados con nivel, bio, sprites de equipo y contador `unreadMessages`.
+- `GET /api/v1/friends/requests` - Lista solicitudes pendientes `incoming` y `outgoing`.
+- `GET /api/v1/friends/search?q=...` - Busca entrenadores por UID o username (excluyendo al propio usuario) indicando `friendshipStatus`.
+- `POST /api/v1/friends/request` - Envía una solicitud de amistad (rechaza auto-solicitudes y duplicados; permite reenviar si fue rechazada).
+- `POST /api/v1/friends/requests/:id/accept` y `POST /api/v1/friends/requests/:id/reject` - Acepta o rechaza una solicitud pendiente validando destinatario.
+- `DELETE /api/v1/friends/:friendId` - Elimina una amistad aceptada.
+- `GET /api/v1/chat/:friendId` - Devuelve historial de mensajes 1-a-1 entre amigos y marca como leídos los recibidos.
+- `POST /api/v1/chat/:friendId` - Envía un mensaje de chat 1-a-1 validando amistad activa.
+
+### Archivos creados y modificados
+- `prisma/schema.prisma` - Modelos `Friendship`, `DirectMessage` y relaciones en `User`.
+- `src/modules/friends/*` y `src/modules/chat/*` - Módulos sociales y pruebas unitarias.
+- `src/app.ts` - Registro de rutas de `/friends` y `/chat`.
+
+---
+
 ## v0.7.0 - Servicios Transaccionales de Intercambio Online y Límite Mensual [SUB-20-1]
 
 ### Añadido
