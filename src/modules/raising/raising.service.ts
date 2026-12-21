@@ -70,25 +70,6 @@ export class RaisingService {
       );
     }
 
-    public static async feedOwnedDigimon(
-      userId: string,
-      digimonId: string,
-      itemId: string
-    ): Promise<PersistentFeedResult> {
-      if (!itemId || typeof itemId !== 'string' || itemId.trim() === '') {
-        throw new AppError('El identificador del objeto (itemId) es obligatorio', 400);
-      }
-      if (!digimonId || typeof digimonId !== 'string' || digimonId.trim() === '') {
-        throw new AppError('El identificador del Digimon es obligatorio', 400);
-      }
-
-      return RaisingRepository.executePersistentFeedTransaction({
-        userId,
-        digimonId: digimonId.trim(),
-        itemId: itemId.trim(),
-      });
-    }
-
     if (!digimonId || typeof digimonId !== 'string' || digimonId.trim() === '') {
       throw new AppError('El identificador del Digimon es obligatorio', 400);
     }
@@ -113,6 +94,25 @@ export class RaisingService {
       digimonId: digimonId.trim(),
       item,
       now,
+    });
+  }
+
+  public static async feedOwnedDigimon(
+    userId: string,
+    digimonId: string,
+    itemId: string
+  ): Promise<PersistentFeedResult> {
+    if (!itemId || typeof itemId !== 'string' || itemId.trim() === '') {
+      throw new AppError('El identificador del objeto (itemId) es obligatorio', 400);
+    }
+    if (!digimonId || typeof digimonId !== 'string' || digimonId.trim() === '') {
+      throw new AppError('El identificador del Digimon es obligatorio', 400);
+    }
+
+    return RaisingRepository.executePersistentFeedTransaction({
+      userId,
+      digimonId: digimonId.trim(),
+      itemId: itemId.trim(),
     });
   }
 
