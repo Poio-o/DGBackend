@@ -22,6 +22,7 @@ export interface UserDigimonSummary {
   friendship: number;
   hunger: number;
   fatigue: number;
+  weight: number;
   isWalking: boolean;
   isFarmWalking: boolean;
   farmMap: FarmMapId;

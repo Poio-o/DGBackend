@@ -31,6 +31,7 @@ export class DigimonService {
       friendship: d.friendship,
       hunger: d.hunger,
       fatigue: d.fatigue,
+      weight: d.weight,
       isWalking: d.isWalking,
       isFarmWalking: d.isFarmWalking,
       farmMap: VALID_FARM_MAPS.includes((d as unknown as { farmMap?: FarmMapId }).farmMap as FarmMapId)

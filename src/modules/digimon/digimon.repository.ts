@@ -18,6 +18,12 @@ export class DigimonRepository {
     });
   }
 
+  public static async countWalkingByUserId(userId: string): Promise<number> {
+    return prisma.userDigimon.count({
+      where: { userId, isWalking: true },
+    });
+  }
+  
   public static async findById(digimonId: string) {
     return prisma.userDigimon.findUnique({
       where: { digimonId },
